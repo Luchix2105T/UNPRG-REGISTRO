@@ -1,22 +1,20 @@
 /**
  * app.js - Sistema UNPRG EPIS
- * Incluye: Grupos CTIS001+, Semestre Ingreso 2014-I a 2026-II, Correo en Columna T,
- * Bloqueo de pago si está Desaprobado, Eliminación con Auditoría de quién modifica,
- * Acceso Admin con Usuario (ADMIN) y Contraseña, Calificación automática (0-10 Desaprobado / 11-20 Aprobado)
- * y Vista Previa Exclusiva de Constancia.
  */
 
-const STORAGE_KEY = 'unprg_epis_investigacion_records_v6';
-const GROUPS_STORAGE_KEY = 'unprg_epis_groups_v6';
+const STORAGE_KEY = 'unprg_epis_investigacion_records_v8';
+const GROUPS_STORAGE_KEY = 'unprg_epis_groups_v8';
 const RESOLUCION_OFICIAL_EPIS = 'RESOLUCIÓN DECANAL N° 550-2024-UNPRG-FICSA';
 const HORAS_DEFAULT_EPIS = '64 HORAS';
 
-let currentRole = 'alumno'; // 'alumno' | 'admin'
+let currentRole = 'alumno';
 let currentAdminUser = '';
 let currentVoucherBase64 = '';
 let currentVoucherMime = '';
+let isVoucherOcrVerified = false;
 let pendingStudentPayload = null;
 let selectedStudentForVoucher = null;
+let currentConstanciaRecord = null;
 let records = [];
 let groups = [];
 
@@ -33,14 +31,12 @@ window.addEventListener('DOMContentLoaded', async () => {
 });
 
 // =========================================================================
-// 1. GESTIÓN DE GRUPOS (CTIS001: 30 CUPOS, 2 SEMANAS; NUEVOS POR ADMIN)
+// 1. GESTIÓN DE GRUPOS
 // =========================================================================
 function loadGroups() {
   try {
     const saved = localStorage.getItem(GROUPS_STORAGE_KEY);
-    if (saved) {
-      groups = JSON.parse(saved);
-    }
+    if (saved) groups = JSON.parse(saved);
   } catch (e) {
     groups = [];
   }
@@ -165,7 +161,7 @@ function crearNuevoGrupoAdmin(e) {
 }
 
 // =========================================================================
-// 2. VALIDACIONES ESTRICTAS (CÓDIGO, NOMBRES, CORREO ÚNICO, VOUCHER)
+// 2. VALIDACIONES ESTRICTAS
 // =========================================================================
 function setupStrictInputValidations() {
   const inputCodigo = document.getElementById('codigo');
@@ -199,6 +195,19 @@ function setupStrictInputValidations() {
       : 'text-[11px] text-slate-500 mt-1';
     updateVoucherCustomNameDisplay();
   });
+
+  const editCod = document.getElementById('editCodigoAlumno');
+  const editNom = document.getElementById('editNombresAlumno');
+  if (editCod) {
+    editCod.addEventListener('input', () => {
+      editCod.value = editCod.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 7);
+    });
+  }
+  if (editNom) {
+    editNom.addEventListener('input', () => {
+      editNom.value = editNom.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '').toUpperCase();
+    });
+  }
 }
 
 function checkDuplicatesLive() {
@@ -246,14 +255,15 @@ async function sincronizarDesdeNube(notificar = true) {
   const nube = await obtenerRegistrosDesdeSheets();
   if (nube) {
     records = nube.map((item, idx) => {
+      const orden = idx + 1;
       const notaNum = parseInt(String(item.calificativo || '').replace(/\D/g, ''), 10);
       const condicionCalculada = !isNaN(notaNum)
         ? (notaNum >= 11 ? 'APROBADO' : 'DESAPROBADO')
         : (item.estadoAcademico || '');
 
       return {
-        id: item.id || `rec-cloud-${item.codigo}-${idx}`,
-        correlativoGlobal: Number(item.correlativoGlobal) || (idx + 1),
+        id: item.id || `rec-cloud-${item.codigo}-${orden}`,
+        correlativoGlobal: orden,
         grupoId: item.grupoId || 'CTIS001',
         expediente: item.expediente || '',
         codigo: String(item.codigo || '').trim().toUpperCase(),
@@ -272,7 +282,7 @@ async function sincronizarDesdeNube(notificar = true) {
         horasDuracion: item.horasDuracion || HORAS_DEFAULT_EPIS,
         modalidadEnsenanza: item.modalidadEnsenanza || '',
         fechaInformeFinal: item.fechaInformeFinal || '',
-        documentoEntregado: item.documentoEntregado || generarNumeroConstanciaCorrelativo(Number(item.correlativoGlobal) || (idx + 1)),
+        documentoEntregado: generarNumeroConstanciaCorrelativo(orden),
         calificativo: item.calificativo || '',
         estadoAcademico: condicionCalculada,
         observacion: item.observacion || '',
@@ -427,7 +437,7 @@ function resetStudentInscriptionForm() {
 }
 
 // =========================================================================
-// 5. PAGO DE CONSTANCIA POR EL ALUMNO (BLOQUEADO SI DESAPROBÓ)
+// 5. PAGO DE CONSTANCIA POR EL ALUMNO (OCR DE VOUCHER + CIERRE LIMPIO)
 // =========================================================================
 function buscarAlumnoParaVoucher() {
   const q = (document.getElementById('studentSearchVoucherInput').value || '').trim().toUpperCase();
@@ -481,7 +491,6 @@ function seleccionarAlumnoParaVoucher(id) {
   const disapprovedBlock = document.getElementById('studentDisapprovedPaymentBlock');
   const activeFormBox = document.getElementById('studentVoucherActiveFormBox');
 
-  // Si desaprobó, bloquear completamente el pago
   if (rec.estadoAcademico === 'DESAPROBADO') {
     badgeEl.innerHTML = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">❌ Desaprobado (No aplica pago)</span>`;
     disapprovedBlock.classList.remove('hidden');
@@ -507,6 +516,16 @@ function seleccionarAlumnoParaVoucher(id) {
   document.getElementById('studentVoucherUploadPanel').classList.remove('hidden');
 }
 
+function cerrarPanelVoucherAlumno() {
+  selectedStudentForVoucher = null;
+  clearVoucher();
+  document.getElementById('numeroVoucher').value = '';
+  document.getElementById('studentVoucherUploadPanel').classList.add('hidden');
+  document.getElementById('studentVoucherSearchResults').innerHTML = '';
+  document.getElementById('studentSearchVoucherInput').value = '';
+  document.getElementById('studentSearchVoucherInput').focus();
+}
+
 function buildVoucherCustomName() {
   const rawName = (selectedStudentForVoucher?.apellidosNombres || 'ESTUDIANTE')
     .trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z\s]/g, '');
@@ -526,30 +545,91 @@ function updateVoucherCustomNameDisplay() {
   if (tag) tag.textContent = customName;
 }
 
-function handleVoucherUpload(event) {
+async function handleVoucherUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
   if (!file.type.startsWith('image/')) {
     showToast('Seleccione una imagen válida (JPG, PNG o WEBP).', 'error');
     return;
   }
+
+  const ocrBox = document.getElementById('voucherOcrStatusBox');
+  const btnSave = document.getElementById('btnSaveStudentVoucher');
+
+  ocrBox.classList.remove('hidden');
+  ocrBox.className = 'p-3 rounded-xl border border-blue-200 bg-blue-50 text-unprg-navy text-xs font-semibold flex items-center gap-2';
+  ocrBox.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-unprg-blue animate-ping"></span> Verificando que la imagen sea un comprobante de pago bancario...`;
+  btnSave.disabled = true;
+
   const reader = new FileReader();
-  reader.onload = function (e) {
+  reader.onload = async function (e) {
     const dataUrl = e.target.result;
-    currentVoucherBase64 = dataUrl.split(',')[1];
-    currentVoucherMime = file.type || 'image/jpeg';
-    updateVoucherCustomNameDisplay();
-    document.getElementById('voucherPreviewImg').src = dataUrl;
-    document.getElementById('voucherPreviewContainer').classList.remove('hidden');
+
+    try {
+      const esVoucherValido = await verificarImagenEsVoucherOCR(dataUrl);
+      if (!esVoucherValido) {
+        clearVoucher();
+        ocrBox.classList.remove('hidden');
+        ocrBox.className = 'p-3 rounded-xl border border-red-300 bg-red-50 text-red-800 text-xs font-bold';
+        ocrBox.textContent = '❌ IMAGEN RECHAZADA: La fotografía subida no corresponde a un voucher de pago (Banco de la Nación / UNPRG / Tasas Educativas). Suba una foto nítida de su comprobante.';
+        showToast('La imagen subida no parece ser un voucher bancario válido.', 'error');
+        btnSave.disabled = false;
+        return;
+      }
+
+      currentVoucherBase64 = dataUrl.split(',')[1];
+      currentVoucherMime = file.type || 'image/jpeg';
+      isVoucherOcrVerified = true;
+
+      ocrBox.className = 'p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold';
+      ocrBox.textContent = '✅ Comprobante de pago detectado correctamente.';
+
+      updateVoucherCustomNameDisplay();
+      document.getElementById('voucherPreviewImg').src = dataUrl;
+      document.getElementById('voucherPreviewContainer').classList.remove('hidden');
+      btnSave.disabled = false;
+    } catch (err) {
+      currentVoucherBase64 = dataUrl.split(',')[1];
+      currentVoucherMime = file.type || 'image/jpeg';
+      isVoucherOcrVerified = true;
+      ocrBox.className = 'p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold';
+      ocrBox.textContent = '⚠️ Comprobante adjuntado. Será validado manualmente por Contabilidad.';
+      updateVoucherCustomNameDisplay();
+      document.getElementById('voucherPreviewImg').src = dataUrl;
+      document.getElementById('voucherPreviewContainer').classList.remove('hidden');
+      btnSave.disabled = false;
+    }
   };
   reader.readAsDataURL(file);
+}
+
+async function verificarImagenEsVoucherOCR(dataUrl) {
+  if (typeof Tesseract === 'undefined') return true;
+  const result = await Tesseract.recognize(dataUrl, 'spa', { logger: () => {} });
+  const text = (result?.data?.text || '')
+    .toUpperCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  const keywordsVoucher = [
+    'BANCO', 'NACION', 'RECAUDACION', 'TASAS', 'EDUCATIVAS', 'UNPRG',
+    'PEDRO RUIZ GALLO', 'SECUENCIA', 'OPERACION', 'IMPORTE', 'AGENCIA',
+    'CONSTANCIA', '465', 'COMPROBANTE', 'PAGO', 'SOLES', 'S/.'
+  ];
+
+  const coincidencias = keywordsVoucher.filter(kw => text.includes(kw));
+  const tieneNumeros = /\d{4,}/.test(text);
+  return coincidencias.length >= 2 && tieneNumeros;
 }
 
 function clearVoucher() {
   currentVoucherBase64 = '';
   currentVoucherMime = '';
+  isVoucherOcrVerified = false;
   const input = document.getElementById('voucherInput');
   if (input) input.value = '';
+  const ocrBox = document.getElementById('voucherOcrStatusBox');
+  if (ocrBox) ocrBox.classList.add('hidden');
   document.getElementById('voucherPreviewContainer').classList.add('hidden');
 }
 
@@ -572,7 +652,7 @@ async function submitStudentPaymentVoucher() {
   }
 
   if (!currentVoucherBase64 && !selectedStudentForVoucher.voucherUrl) {
-    showToast('Adjunte la fotografía del voucher de pago.', 'error');
+    showToast('Adjunte una fotografía válida de su voucher de pago.', 'error');
     return;
   }
 
@@ -592,7 +672,7 @@ async function submitStudentPaymentVoucher() {
     voucherMime: currentVoucherMime,
     voucherNombre: customName,
     estadoPago: 'PENDIENTE_VB',
-    auditoria: `Voucher subido por alumno ${updatedCodeSafe(records[idx].codigo)} (${fechaHoraLima})`
+    auditoria: `Voucher subido por alumno ${String(records[idx].codigo).trim().toUpperCase()} (${fechaHoraLima})`
   };
 
   const res = await enviarRegistroASheetsYDrive(updated, updated.correlativoGlobal);
@@ -612,22 +692,19 @@ async function submitStudentPaymentVoucher() {
 
   records[idx] = updated;
   saveRecords();
-  seleccionarAlumnoParaVoucher(updated.id);
 
   btn.disabled = false;
   btn.textContent = 'Registrar Comprobante de Pago';
-  showToast('¡REGISTRO EXITOSO DE COMPROBANTE DE PAGO! En espera de verificación de Contabilidad.', 'success');
-}
 
-function updatedCodeSafe(c) {
-  return String(c || '').trim().toUpperCase();
+  cerrarPanelVoucherAlumno();
+  showToast('¡COMPROBANTE REGISTRADO CON ÉXITO! Queda en espera de verificación por Contabilidad.', 'success');
 }
 
 // =========================================================================
-// 6. MODO ADMINISTRATIVO (USUARIO + CONTRASEÑA, AUDITORÍA, ELIMINAR Y CONSTANCIA)
+// 6. MODO ADMINISTRATIVO
 // =========================================================================
 function verificarCredencialesAdmin(user, pass) {
-  const uCodes = [65, 68, 77, 73, 78]; // ADMIN (acepta ADMIN o admin)
+  const uCodes = [65, 68, 77, 73, 78]; // ADMIN
   const pCodes = [69, 80, 73, 83, 83, 73, 83, 84, 69, 77, 65, 83, 50, 48, 50, 54, 64, 36]; // EPISSISTEMAS2026@$
 
   const uNorm = user.toUpperCase();
@@ -726,13 +803,14 @@ function editRecord(id) {
 
   const correlativo = rec.correlativoGlobal || (records.findIndex(r => r.id === id) + 1);
   document.getElementById('editRecordId').value = rec.id;
+  document.getElementById('editOriginalCodigo').value = rec.codigo;
   document.getElementById('editStudentGroupTag').textContent = `GRUPO ${rec.grupoId || 'CTIS001'} • CORRELATIVO #${String(correlativo).padStart(3, '0')}`;
   document.getElementById('editStudentHeader').textContent = `${rec.apellidosNombres} (${rec.codigo})`;
 
-  document.getElementById('roCodigo').textContent = rec.codigo;
-  document.getElementById('roPlan').textContent = rec.planEstudios;
-  document.getElementById('roNombres').textContent = rec.apellidosNombres;
-  document.getElementById('roCorreo').textContent = rec.correo || 'No registrado';
+  document.getElementById('editCodigoAlumno').value = rec.codigo;
+  document.getElementById('editNombresAlumno').value = rec.apellidosNombres;
+  document.getElementById('editPlanAlumno').value = rec.planEstudios || '2024-I';
+  document.getElementById('editCorreoAlumno').value = rec.correo || '';
   document.getElementById('roAuditoria').textContent = rec.auditoria || 'Sin registros previos';
 
   document.getElementById('roVoucherNum').textContent = rec.numeroVoucher ? `Secuencia: ${rec.numeroVoucher}` : 'Sin voucher';
@@ -790,12 +868,12 @@ function refreshContabilidadButtonUI(rec) {
   } else if (rec.estadoPago === 'PENDIENTE_VB') {
     statusEl.textContent = '⏳ EN ESPERA V°B° CONTABILIDAD';
     statusEl.className = 'text-xs font-extrabold text-amber-700';
-    btn.textContent = 'Dar V°B° Contabilidad (Pagado)';
+    btn.textContent = 'Dar V°B° Pago Confirmado';
     btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition';
   } else {
     statusEl.textContent = 'Sin voucher registrado';
     statusEl.className = 'text-xs font-bold text-slate-500';
-    btn.textContent = 'Dar V°B° Contabilidad (Pagado)';
+    btn.textContent = 'Dar V°B° Pago Confirmado';
     btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition';
   }
 }
@@ -832,13 +910,12 @@ async function toggleVistoBuenoContabilidad() {
   await enviarRegistroASheetsYDrive(records[idx], records[idx].correlativoGlobal);
   showToast(
     nuevoEstado === 'PAGADO_CONFIRMADO'
-      ? `V°B° de Pago confirmado por ${currentAdminUser}.`
-      : 'Se revirtió el V°B° de Contabilidad.',
+      ? `V°B° de Pago confirmado por ${currentAdminUser}. Constancia habilitada si está aprobado.`
+      : 'Se revirtió el V°B° de Pago.',
     'success'
   );
 }
 
-// Blindaje matemático estricto: 0 a 10 = DESAPROBADO | 11 a 20 = APROBADO
 function autoActualizarCondicionNota() {
   const input = document.getElementById('calificativo');
   const selectCond = document.getElementById('estadoAcademico');
@@ -905,8 +982,25 @@ async function aplicarDatosGrupalesATodos() {
 async function saveAdminStudentChanges(e) {
   e.preventDefault();
   const id = document.getElementById('editRecordId').value;
+  const originalCodigo = document.getElementById('editOriginalCodigo').value;
   const idx = records.findIndex(r => r.id === id);
   if (idx === -1) return;
+
+  const nuevoCodigo = document.getElementById('editCodigoAlumno').value.trim().toUpperCase();
+  const nuevosNombres = document.getElementById('editNombresAlumno').value.trim().toUpperCase();
+  const nuevoPlan = document.getElementById('editPlanAlumno').value;
+  const nuevoCorreo = document.getElementById('editCorreoAlumno').value.trim().toLowerCase();
+
+  if (nuevoCodigo.length !== 7) {
+    showToast('El Código Universitario debe tener 7 caracteres.', 'error');
+    return;
+  }
+
+  const duplicado = records.find(r => r.id !== id && String(r.codigo).toUpperCase() === nuevoCodigo);
+  if (duplicado) {
+    showToast(`El código ${nuevoCodigo} ya pertenece a ${duplicado.apellidosNombres}.`, 'error');
+    return;
+  }
 
   const btn = document.getElementById('btnSaveAdminEdit');
   btn.disabled = true;
@@ -918,9 +1012,17 @@ async function saveAdminStudentChanges(e) {
   const condicion = document.getElementById('estadoAcademico').value;
   const huella = `${currentAdminUser || 'ADMIN'}: Modificó expediente (${fechaHoraLima})`;
 
+  if (originalCodigo && originalCodigo !== nuevoCodigo) {
+    await eliminarRegistroEnSheets(originalCodigo, `Código corregido a ${nuevoCodigo} por ${currentAdminUser}`);
+  }
+
   const updated = {
     ...records[idx],
     accion: 'editar',
+    codigo: nuevoCodigo,
+    apellidosNombres: nuevosNombres,
+    planEstudios: nuevoPlan,
+    correo: nuevoCorreo,
     expediente: document.getElementById('expediente').value.trim().toUpperCase(),
     docEnviaProyecto: document.getElementById('docEnviaProyecto').value.trim().toUpperCase(),
     docAsignaProfesor: document.getElementById('docAsignaProfesor').value.trim().toUpperCase(),
@@ -939,12 +1041,28 @@ async function saveAdminStudentChanges(e) {
 
   await enviarRegistroASheetsYDrive(updated, correlativo);
   records[idx] = updated;
+  document.getElementById('editOriginalCodigo').value = nuevoCodigo;
+  document.getElementById('editStudentHeader').textContent = `${nuevosNombres} (${nuevoCodigo})`;
+  document.getElementById('roAuditoria').textContent = huella;
+
   saveRecords();
   renderTable();
 
   btn.disabled = false;
   btn.textContent = 'Guardar Cambios del Estudiante';
-  showToast(`Cambios guardados y registrados bajo auditoría de ${currentAdminUser}.`, 'success');
+  showToast(`Datos y expediente guardados por ${currentAdminUser}.`, 'success');
+}
+
+function reordenarCorrelativosLocales() {
+  records = records.map((rec, idx) => {
+    const nuevoNumero = idx + 1;
+    const nuevaConstancia = generarNumeroConstanciaCorrelativo(nuevoNumero);
+    return {
+      ...rec,
+      correlativoGlobal: nuevoNumero,
+      documentoEntregado: nuevaConstancia
+    };
+  });
 }
 
 async function deleteRecord(id) {
@@ -952,24 +1070,27 @@ async function deleteRecord(id) {
   const rec = records.find(r => r.id === id);
   if (!rec) return;
 
+  const puestoActual = rec.correlativoGlobal || (records.findIndex(r => r.id === id) + 1);
   const confirmado = confirm(
-    `¿Confirma ELIMINAR permanentemente el registro de:\n${rec.codigo} - ${rec.apellidosNombres}?\n\nEsta acción será registrada en auditoría.`
+    `¿Confirma ELIMINAR permanentemente el registro #${puestoActual}:\n${rec.codigo} - ${rec.apellidosNombres}?\n\nLos siguientes registros se desplazarán automáticamente hacia arriba para ocupar su correlativo.`
   );
   if (!confirmado) return;
 
   const fechaHoraLima = new Date().toLocaleString('es-PE', { timeZone: 'America/Lima' });
   const huella = `Eliminado por ${currentAdminUser || 'ADMIN'} (${fechaHoraLima})`;
 
-  await eliminarRegistroEnSheets(rec.codigo, huella);
   records = records.filter(r => r.id !== id);
+  reordenarCorrelativosLocales();
   saveRecords();
   closeAdminEditor();
   renderTable();
-  showToast(`Registro eliminado (${huella}).`, 'info');
+
+  await eliminarRegistroEnSheets(rec.codigo, huella);
+  showToast(`Registro #${puestoActual} eliminado. Todos los correlativos siguientes fueron reordenados.`, 'info');
 }
 
 // =========================================================================
-// 7. CONSTANCIA: DOBLE CANDADO (APROBADO 11-20 + V°B° PAGO CONFIRMADO)
+// 7. CONSTANCIA: DOBLE CANDADO (APROBADO 11-20 + V°B° PAGO CONFIRMADO) + PDF
 // =========================================================================
 function puedeGenerarConstancia(rec) {
   const notaNum = parseInt(String(rec.calificativo || '').replace(/\D/g, ''), 10);
@@ -982,10 +1103,11 @@ function openConstanciaModal(id) {
   if (!rec) return;
 
   if (!puedeGenerarConstancia(rec)) {
-    showToast('No se puede generar la constancia: requiere nota aprobatoria (11-20) y PAGO CONFIRMADO.', 'error');
+    showToast('BLOQUEADO: No se puede generar la constancia sin nota aprobatoria (11-20) y V°B° de Pago Confirmado.', 'error');
     return;
   }
 
+  currentConstanciaRecord = rec;
   const correlativo = rec.correlativoGlobal || (records.findIndex(r => r.id === id) + 1);
   document.getElementById('constNumero').textContent = generarNumeroConstanciaCorrelativo(correlativo);
   document.getElementById('constNombres').textContent = rec.apellidosNombres;
@@ -999,7 +1121,31 @@ function openConstanciaModal(id) {
 }
 
 function closeConstanciaModal() {
+  currentConstanciaRecord = null;
   document.getElementById('constanciaModal').classList.add('hidden');
+}
+
+function descargarConstanciaPDF() {
+  if (!currentConstanciaRecord || !puedeGenerarConstancia(currentConstanciaRecord)) {
+    showToast('No autorizado para descargar constancia sin V°B° de Pago Confirmado.', 'error');
+    return;
+  }
+
+  const element = document.getElementById('constanciaPrintableArea');
+  const filename = `CONSTANCIA_${currentConstanciaRecord.codigo}_${currentConstanciaRecord.apellidosNombres.replace(/\s+/g, '_')}.pdf`;
+
+  const opt = {
+    margin: [10, 10, 10, 10],
+    filename: filename,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+
+  showToast('Generando archivo PDF de la Constancia...', 'info');
+  html2pdf().set(opt).from(element).save().then(() => {
+    showToast('Constancia descargada en PDF correctamente.', 'success');
+  });
 }
 
 function formatearCalificativoConLetras(rawNota) {
@@ -1019,7 +1165,7 @@ function obtenerFechaActualRedactada() {
   const hoy = new Date();
   const dia = hoy.getDate();
   const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  const anios = { 2026: 'dos mil veintiséis', 2027: 'dos mil veintisiete', 2028: 'dos mil veintiocho' };
+  const anios = { 2026: 'dos mil veintiséis', 2027: 'dos mil veintiséis', 2028: 'dos mil veintiocho' };
   return `a los ${dia} días del mes de ${meses[hoy.getMonth()]} del año ${anios[hoy.getFullYear()] || hoy.getFullYear()}`;
 }
 
@@ -1080,7 +1226,7 @@ function renderTable() {
         : `<span class="text-slate-400">Pendiente</span>`;
 
     const constBtn = puedeGenerarConstancia(rec)
-      ? `<button type="button" onclick="openConstanciaModal('${rec.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Vista Previa</button>`
+      ? `<button type="button" onclick="openConstanciaModal('${rec.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Vista Previa / PDF</button>`
       : '';
 
     const voucherLink = rec.voucherUrl
