@@ -3,27 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UNPRG - EPIS | Registro de Investigación y Acreditación</title>
+  <title>EPIS UNPRG | Registro de Acreditación de Investigación y Constancias</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
             unprg: {
-              navy: '#002B5B',
-              blue: '#0056B3',
-              light: '#EBF3FA',
-              gold: '#D4AF37',
-              goldDark: '#B59020',
+              navy: '#0b2545',
+              blue: '#134074',
+              sky: '#1d4ed8',
+              gold: '#d4af37',
+              light: '#f4f7fb'
             }
           }
         }
@@ -32,126 +27,110 @@
   </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="bg-unprg-light text-slate-800 antialiased min-h-screen flex flex-col">
 
-  <!-- Barra Superior Institucional -->
-  <header class="bg-unprg-navy text-white shadow-lg border-b-4 border-unprg-gold">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div class="flex items-center gap-4">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white/10 border border-unprg-gold/50 flex items-center justify-center shrink-0 shadow-inner">
-            <svg class="w-10 h-10 text-unprg-gold" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M32 6L10 15V31C10 45.5 19.4 58.2 32 62C44.6 58.2 54 45.5 54 31V15L32 6Z" stroke="currentColor" stroke-width="3" fill="rgba(212,175,55,0.12)"/>
-              <path d="M22 26H42M22 33H42M26 40H38" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-              <circle cx="32" cy="18" r="3.5" fill="currentColor"/>
-            </svg>
-          </div>
-          <div>
-            <p class="text-xs sm:text-sm font-semibold tracking-wider text-unprg-gold uppercase">
-              Universidad Nacional Pedro Ruiz Gallo
-            </p>
-            <h1 class="text-lg sm:text-xl md:text-2xl font-bold leading-tight text-white">
-              Escuela Profesional de Ingeniería de Sistemas (EPIS)
-            </h1>
-            <p class="text-xs sm:text-sm text-blue-200 mt-0.5">
-              Facultad de Ingeniería Civil, de Sistemas y de Arquitectura • Acreditación de Artículo de Investigación
-            </p>
-          </div>
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-unprg-navy text-white shadow-lg border-b-4 border-unprg-gold no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white/10 border border-unprg-gold/60 flex items-center justify-center shrink-0">
+          <svg class="w-7 h-7 sm:w-8 sm:h-8 text-unprg-gold" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
         </div>
-
-        <!-- Selector de Rol Institucional -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white/10 p-1.5 rounded-xl border border-white/15">
-          <button
-            id="btnRoleAlumno"
-            type="button"
-            onclick="switchRole('alumno')"
-            class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 bg-white text-unprg-navy shadow"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-            </svg>
-            Modo Alumno
-          </button>
-
-          <button
-            id="btnRoleAdmin"
-            type="button"
-            onclick="requestAdminRole()"
-            class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 text-white hover:bg-white/15"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
-            Modo Administrativo
-          </button>
-
-          <button
-            id="btnLogoutAdmin"
-            type="button"
-            onclick="cerrarSesionAdmin()"
-            class="hidden flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg text-sm font-bold bg-red-600 hover:bg-red-700 text-white shadow transition"
-          >
-            Cerrar Sesión
-          </button>
+        <div>
+          <p class="text-[11px] sm:text-xs uppercase tracking-widest text-unprg-gold font-semibold">
+            Universidad Nacional Pedro Ruiz Gallo • FICSA
+          </p>
+          <h1 class="text-base sm:text-xl font-bold tracking-tight leading-snug">
+            Escuela Profesional de Ingeniería de Sistemas — Acreditación de Investigación
+          </h1>
+          <p class="text-xs text-slate-300 mt-0.5">
+            Inscripción por Grupos • Gestión de Comprobantes • Emisión de Constancias
+          </p>
         </div>
+      </div>
+
+      <!-- SELECTOR DE MODO -->
+      <div class="flex flex-wrap items-center gap-2 bg-white/10 p-1.5 rounded-xl border border-white/15 self-start lg:self-auto">
+        <button
+          id="btnRoleAlumno"
+          type="button"
+          onclick="switchRole('alumno')"
+          class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition bg-white text-unprg-navy shadow"
+        >
+          Portal Alumno
+        </button>
+        <button
+          id="btnRoleAdmin"
+          type="button"
+          onclick="requestAdminRole()"
+          class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition text-white hover:bg-white/15"
+        >
+          Modo Administrativo
+        </button>
+        <button
+          id="btnLogoutAdmin"
+          type="button"
+          onclick="cerrarSesionAdmin()"
+          class="hidden px-3 py-2.5 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition"
+          title="Cerrar sesión administrativa"
+        >
+          Salir Admin
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Barra de Estado y Auditoría -->
-  <div class="bg-white border-b border-slate-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+  <!-- BARRA DE ESTADO DEL SISTEMA Y GRUPO ACTIVO -->
+  <div class="bg-white border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2.5">
         <span id="roleBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-unprg-navy border border-blue-200">
           <span class="w-2 h-2 rounded-full bg-unprg-blue animate-pulse"></span>
           SESIÓN ACTIVA: ESTUDIANTE EPIS
         </span>
 
-        <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
-          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="cloudStatusText">Conectado a Google Sheets / Drive EPIS</span>
+        <span id="auditorActiveBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-unprg-gold border border-slate-700">
+          Auditor: <strong id="auditorActiveName">ADMIN</strong>
         </span>
 
-        <span id="activeGroupPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-          Grupo Activo: <span id="pillGroupCode">CTIS001</span> (<span id="pillGroupSlots">0/30</span>)
-        </span>
-
-        <span id="auditorActiveBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300">
-          Auditoría Activa: <span id="auditorActiveName">ADMIN</span>
-        </span>
+        <div id="activeGroupPill" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200">
+          <span>Grupo Activo: <strong id="pillGroupCode">CTIS001</strong></span>
+          <span>•</span>
+          <span>Cupos: <strong id="pillGroupSlots">0/30</strong></span>
+        </div>
       </div>
 
-      <!-- Botones exclusivos Admin -->
+      <!-- ACCIONES EXCLUSIVAS DEL ADMINISTRADOR -->
       <div id="adminTopActions" class="hidden flex flex-wrap items-center gap-2">
         <button
           type="button"
           onclick="openNewGroupModal()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-unprg-navy bg-unprg-gold hover:bg-unprg-goldDark shadow-sm transition"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-unprg-navy hover:bg-unprg-blue text-white transition shadow-sm"
         >
-          + Crear Nuevo Grupo
+          + Abrir Nuevo Grupo
         </button>
-
         <button
           type="button"
           onclick="sincronizarDesdeNube(true)"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-unprg-navy border border-blue-200 transition"
         >
           Sincronizar
         </button>
-
         <button
           type="button"
           onclick="toggleCloudModal(true)"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-unprg-navy bg-unprg-light hover:bg-blue-100 border border-blue-200 transition"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition"
         >
-          Estado Excel / Drive
+          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="cloudStatusText">Estado Excel / Drive</span>
         </button>
-
         <button
           type="button"
           onclick="exportToExcel()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm transition"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition"
         >
           Exportar Excel (.xlsx)
         </button>
@@ -159,49 +138,23 @@
     </div>
   </div>
 
-  <!-- Contenedor Principal -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 no-print">
 
-    <!-- TARJETA DE ESTADO DEL GRUPO DE ACREDITACIÓN -->
-    <div class="rounded-2xl p-4 sm:p-5 bg-white border-l-4 border-unprg-gold shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <div class="space-y-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-unprg-navy text-white" id="groupCardCode">GRUPO: CTIS001</span>
-          <span id="groupStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">INSCRIPCIONES ABIERTAS</span>
-        </div>
-        <h2 class="text-base sm:text-lg font-bold text-unprg-navy">
-          Grupo de Acreditación de Artículo de Investigación — EPIS
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-600" id="groupLimitDescription">
-          Capacidad máxima: <strong>30 estudiantes</strong> • Cierre automático al cumplir el cupo o vencer el plazo de 2 semanas.
-        </p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-3 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200 shrink-0">
-        <div class="text-center pr-3 border-r border-slate-200">
-          <span class="block text-[11px] font-bold uppercase text-slate-500">Cupos Ocupados</span>
-          <span class="text-lg font-extrabold text-unprg-navy" id="groupCuposCounter">0 / 30</span>
-        </div>
-        <div class="text-center">
-          <span class="block text-[11px] font-bold uppercase text-slate-500">Fecha Límite Cierre</span>
-          <span class="text-xs sm:text-sm font-bold text-amber-800" id="groupDeadlineText">Calculando...</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- VISTA MODO ALUMNO (2 PESTAÑAS: INSCRIPCIÓN Y PAGO VOUCHER)            -->
-    <!-- ===================================================================== -->
+    <!-- =================================================================== -->
+    <!-- PORTAL DEL ESTUDIANTE (2 PESTAÑAS: INSCRIPCIÓN Y PAGO DE CONSTANCIA) -->
+    <!-- =================================================================== -->
     <div id="studentPortalWrapper" class="space-y-6">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+
+      <!-- NAVEGACIÓN DE PESTAÑAS DEL ALUMNO -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
         <button
           type="button"
           id="tabBtnInscripcion"
           onclick="switchStudentTab('inscripcion')"
           class="flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm font-bold bg-unprg-navy text-white shadow transition"
         >
-          <span class="w-6 h-6 rounded-full bg-unprg-gold text-unprg-navy text-xs flex items-center justify-center font-extrabold">1</span>
-          Inscripción al Grupo de Investigación
+          <span>1. Inscripción al Grupo de Investigación</span>
         </button>
         <button
           type="button"
@@ -209,299 +162,289 @@
           onclick="switchStudentTab('pago')"
           class="flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition"
         >
-          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-extrabold">2</span>
-          Pago de Constancia por Aprobación (Subir Voucher)
+          <span>2. Pago de Constancia (Subir Voucher)</span>
         </button>
       </div>
 
-      <!-- SUB-PESTAÑA 1: INSCRIPCIÓN DEL ESTUDIANTE AL GRUPO -->
-      <section id="studentTabInscripcion" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-6 rounded-full bg-unprg-gold"></span>
-            <h3 class="text-base sm:text-lg font-bold text-unprg-navy">
-              Ficha de Inscripción de Estudiante — <span id="formGroupLabel">CTIS001</span>
-            </h3>
+      <!-- PESTAÑA 1: INSCRIPCIÓN AL GRUPO -->
+      <section id="studentTabInscripcion" class="space-y-5">
+        <!-- BANNER DEL GRUPO ACTUAL -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="groupStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                INSCRIPCIONES ABIERTAS
+              </span>
+              <span id="groupCardCode" class="text-sm font-extrabold text-unprg-navy">GRUPO: CTIS001</span>
+            </div>
+            <p id="groupLimitDescription" class="text-xs sm:text-sm text-slate-600 mt-1.5">
+              Capacidad máxima: <strong>30 estudiantes</strong> • Carga horaria: <strong>64 HORAS</strong> • Cierre automático al llenar cupos o vencer fecha límite.
+            </p>
           </div>
-          <span class="text-xs font-semibold text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200">
-            Registro Único por Estudiante
-          </span>
+          <div class="flex items-center gap-4 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200">
+            <div class="text-center">
+              <p class="text-[11px] uppercase font-bold text-slate-500">Inscritos</p>
+              <p id="groupCuposCounter" class="text-lg font-extrabold text-unprg-navy">0 / 30</p>
+            </div>
+            <div class="h-8 w-px bg-slate-300"></div>
+            <div class="text-center">
+              <p class="text-[11px] uppercase font-bold text-slate-500">Cierre Inscripción</p>
+              <p id="groupDeadlineText" class="text-xs sm:text-sm font-bold text-slate-800">--/--/----</p>
+            </div>
+          </div>
         </div>
 
-        <div id="groupClosedAlert" class="hidden mx-6 mt-5 p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-semibold">
-          ⚠️ Las inscripciones para el grupo actual se encuentran <strong>CERRADAS</strong> (se alcanzó el límite de participantes o venció el plazo establecido). Espere la apertura del siguiente grupo por Administración.
+        <!-- ALERTA SI EL GRUPO ESTÁ CERRADO -->
+        <div id="groupClosedAlert" class="hidden bg-red-50 border-l-4 border-red-600 p-5 rounded-r-xl shadow-sm">
+          <h3 class="text-sm font-bold text-red-900">INSCRIPCIONES CERRADAS PARA ESTE GRUPO</h3>
+          <p class="text-xs text-red-800 mt-1">
+            El grupo actual alcanzó el límite máximo de participantes o culminó el plazo de inscripción. Espere a que la Escuela habilite el siguiente grupo.
+          </p>
         </div>
 
-        <div id="duplicateAlertBanner" class="hidden mx-6 mt-5 p-4 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs sm:text-sm flex items-start gap-3">
-          <div id="duplicateAlertText"></div>
-        </div>
+        <!-- FORMULARIO DE INSCRIPCIÓN -->
+        <div id="studentInscriptionFormCard" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+          <div class="bg-gradient-to-r from-unprg-navy to-unprg-blue px-6 py-4 text-white">
+            <h2 class="text-base sm:text-lg font-bold">Ficha de Inscripción al Grupo (<span id="formGroupLabel">CTIS001</span>)</h2>
+            <p class="text-xs text-blue-100 mt-0.5">
+              Complete sus datos personales y académicos. El pago de constancia se realiza en la pestaña "2. Pago de Constancia".
+            </p>
+          </div>
 
-        <form id="registroForm" onsubmit="handleStudentInscriptionSubmit(event)" class="p-6 space-y-6" autocomplete="off">
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
-            <!-- Código Universitario -->
-            <div class="md:col-span-3">
-              <label for="codigo" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                Código Universitario <span class="text-red-600">*</span>
-              </label>
-              <input
-                type="text"
-                id="codigo"
-                required
-                maxlength="7"
-                placeholder="Ej. 201945K"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-unprg-blue outline-none transition text-sm font-mono font-bold uppercase"
-              />
-              <p id="codigoCounterHint" class="text-xs text-slate-500 mt-1">Letras y números — 7 caracteres (0 / 7)</p>
+          <form id="registroForm" onsubmit="handleStudentInscriptionSubmit(event)" class="p-6 space-y-5" novalidate>
+            <div id="duplicateAlertBanner" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs flex items-center gap-2.5">
+              <span class="font-bold">⚠️</span>
+              <span id="duplicateAlertText"></span>
             </div>
 
-            <!-- Apellidos y Nombres -->
-            <div class="md:col-span-6">
-              <label for="apellidosNombres" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                Apellidos y Nombres del Alumno <span class="text-red-600">*</span>
-              </label>
-              <input
-                type="text"
-                id="apellidosNombres"
-                required
-                placeholder="Ej. PEREZ GOMEZ JUAN CARLOS"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-unprg-blue outline-none transition text-sm uppercase"
-              />
-              <p class="text-xs text-slate-500 mt-1">Ingrese apellidos paterno, materno y nombres completos (solo letras).</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  Código Universitario <span class="text-red-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="codigo"
+                  required
+                  maxlength="7"
+                  autocomplete="off"
+                  placeholder="Ej. 214567A"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-semibold uppercase focus:border-unprg-blue outline-none"
+                />
+                <p id="codigoCounterHint" class="text-[11px] text-slate-500 mt-1">Letras y números — 7 caracteres (0 / 7)</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  Semestre Académico de Ingreso <span class="text-red-600">*</span>
+                </label>
+                <select
+                  id="planEstudios"
+                  required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-unprg-blue outline-none"
+                >
+                  <option value="">Seleccione semestre de ingreso...</option>
+                  <option value="2015-I">2015-I</option>
+                  <option value="2015-II">2015-II</option>
+                  <option value="2016-I">2016-I</option>
+                  <option value="2016-II">2016-II</option>
+                  <option value="2017-I">2017-I</option>
+                  <option value="2017-II">2017-II</option>
+                  <option value="2018-I">2018-I</option>
+                  <option value="2018-II">2018-II</option>
+                  <option value="2019-I">2019-I</option>
+                  <option value="2019-II">2019-II</option>
+                  <option value="2020-I">2020-I</option>
+                  <option value="2020-II">2020-II</option>
+                  <option value="2021-I">2021-I</option>
+                  <option value="2021-II">2021-II</option>
+                  <option value="2022-I">2022-I</option>
+                  <option value="2022-II">2022-II</option>
+                  <option value="2023-I">2023-I</option>
+                  <option value="2023-II">2023-II</option>
+                  <option value="2024-I">2024-I</option>
+                  <option value="2024-II">2024-II</option>
+                  <option value="2025-I">2025-I</option>
+                  <option value="2025-II">2025-II</option>
+                  <option value="2026-I">2026-I</option>
+                  <option value="2026-II">2026-II</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  Apellidos y Nombres Completos <span class="text-red-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="apellidosNombres"
+                  required
+                  autocomplete="off"
+                  placeholder="EJ. PEREZ GOMEZ JUAN CARLOS"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase focus:border-unprg-blue outline-none"
+                />
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  Correo Electrónico Institucional o Personal <span class="text-red-600">*</span>
+                </label>
+                <input
+                  type="email"
+                  id="correoEstudiante"
+                  required
+                  autocomplete="off"
+                  placeholder="ej. jperezg@unprg.edu.pe"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm lowercase focus:border-unprg-blue outline-none"
+                />
+                <p class="text-[11px] text-slate-500 mt-1">Se utilizará para notificaciones sobre su constancia y estado académico.</p>
+              </div>
             </div>
 
-            <!-- Semestre Académico de Ingreso -->
-            <div class="md:col-span-3">
-              <label for="planEstudios" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                Semestre Académico de Ingreso <span class="text-red-600">*</span>
-              </label>
-              <select
-                id="planEstudios"
-                required
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-unprg-blue outline-none transition text-sm bg-white font-medium"
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-slate-100">
+              <button
+                type="button"
+                onclick="resetStudentInscriptionForm()"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition"
               >
-                <option value="">Seleccione Semestre...</option>
-                <option value="2014-I">2014-I</option>
-                <option value="2014-II">2014-II</option>
-                <option value="2015-I">2015-I</option>
-                <option value="2015-II">2015-II</option>
-                <option value="2016-I">2016-I</option>
-                <option value="2016-II">2016-II</option>
-                <option value="2017-I">2017-I</option>
-                <option value="2017-II">2017-II</option>
-                <option value="2018-I">2018-I</option>
-                <option value="2018-II">2018-II</option>
-                <option value="2019-I">2019-I</option>
-                <option value="2019-II">2019-II</option>
-                <option value="2020-I">2020-I</option>
-                <option value="2020-II">2020-II</option>
-                <option value="2021-I">2021-I</option>
-                <option value="2021-II">2021-II</option>
-                <option value="2022-I">2022-I</option>
-                <option value="2022-II">2022-II</option>
-                <option value="2023-I">2023-I</option>
-                <option value="2023-II">2023-II</option>
-                <option value="2024-I">2024-I</option>
-                <option value="2024-II">2024-II</option>
-                <option value="2025-I">2025-I</option>
-                <option value="2025-II">2025-II</option>
-                <option value="2026-I">2026-I</option>
-                <option value="2026-II">2026-II</option>
-              </select>
+                Limpiar
+              </button>
+              <button
+                type="submit"
+                id="btnSubmitInscription"
+                class="w-full sm:w-auto px-7 py-2.5 rounded-xl text-sm font-bold text-white bg-unprg-navy hover:bg-unprg-blue shadow-md transition disabled:opacity-50"
+              >
+                Revisar e Inscribirme
+              </button>
             </div>
-
-            <!-- Correo Electrónico -->
-            <div class="md:col-span-12">
-              <label for="correoEstudiante" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                Correo Electrónico del Estudiante <span class="text-red-600">*</span>
-              </label>
-              <input
-                type="email"
-                id="correoEstudiante"
-                required
-                placeholder="Ej. jperezg@unprg.edu.pe"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-unprg-blue outline-none transition text-sm lowercase"
-              />
-              <p class="text-xs text-slate-500 mt-1">
-                Escriba correctamente su correo institucional o personal (lo podrá verificar en la Vista Previa antes de confirmar).
-              </p>
-            </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-slate-100">
-            <button
-              type="button"
-              onclick="resetStudentInscriptionForm()"
-              class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition"
-            >
-              Limpiar
-            </button>
-            <button
-              type="submit"
-              id="btnSubmitInscription"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-unprg-navy hover:bg-unprg-blue text-white font-bold text-sm shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Continuar a Vista Previa de Inscripción
-            </button>
-          </div>
-        </form>
+          </form>
+        </div>
       </section>
 
-      <!-- SUB-PESTAÑA 2: PAGO DE CONSTANCIA POR APROBACIÓN -->
-      <section id="studentTabPagoVoucher" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-6 rounded-full bg-emerald-600"></span>
-            <h3 class="text-base sm:text-lg font-bold text-unprg-navy">
-              Registro de Pago de Constancia por Aprobación del Curso (Cód. Pago 465)
-            </h3>
-          </div>
-          <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
-            Solo para estudiantes aprobados • Verificación automática de voucher
-          </span>
-        </div>
-
-        <div class="p-6 space-y-6">
-          <div class="bg-unprg-light/60 p-5 rounded-2xl border border-blue-200 space-y-3">
-            <label for="studentSearchVoucherInput" class="block text-sm font-bold text-unprg-navy">
-              Paso 1: Busque su registro por Código Universitario, Apellidos o Nombres
-            </label>
-            <div class="relative">
-              <input
-                type="text"
-                id="studentSearchVoucherInput"
-                oninput="buscarAlumnoParaVoucher()"
-                placeholder="Escriba su código (ej. 201945K) o sus apellidos..."
-                class="w-full pl-10 pr-4 py-3 rounded-xl border border-blue-300 bg-white text-sm font-semibold uppercase focus:ring-2 focus:ring-unprg-blue outline-none"
-              />
-              <svg class="w-5 h-5 text-unprg-blue absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </div>
-            <div id="studentVoucherSearchResults" class="space-y-2 max-h-56 overflow-y-auto"></div>
+      <!-- PESTAÑA 2: PAGO DE CONSTANCIA (BUSCADOR + VOUCHER) -->
+      <section id="studentTabPagoVoucher" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+          <div class="bg-gradient-to-r from-emerald-800 to-teal-700 px-6 py-4 text-white">
+            <h2 class="text-base sm:text-lg font-bold">Registro de Comprobante de Pago para Constancia</h2>
+            <p class="text-xs text-emerald-100 mt-0.5">
+              Busque su inscripción por Código Universitario o Apellidos, ingrese su N° de secuencia de 7 dígitos y suba la fotografía nítida de su voucher.
+            </p>
           </div>
 
-          <div id="studentVoucherUploadPanel" class="hidden space-y-6 border-t border-slate-200 pt-6">
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <span class="text-xs font-bold uppercase text-unprg-blue" id="selStudentGroup">GRUPO CTIS001</span>
-                <h4 class="text-base font-extrabold text-slate-900" id="selStudentName">APELLIDOS Y NOMBRES</h4>
-                <p class="text-xs text-slate-600">
-                  Código: <strong id="selStudentCode" class="font-mono">0000000</strong> • Semestre Ingreso: <strong id="selStudentPlan">2019-I</strong> • Correo: <span id="selStudentEmail">correo@unprg.edu.pe</span>
-                </p>
+          <div class="p-6 space-y-6">
+            <!-- BUSCADOR DE ALUMNO INSCRITO -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                1. Buscar mi Inscripción (Código Universitario o Apellidos)
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  type="text"
+                  id="studentSearchVoucherInput"
+                  oninput="buscarAlumnoParaVoucher()"
+                  placeholder="Escriba su código (ej. 214567A) o sus apellidos..."
+                  class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm uppercase bg-white focus:border-unprg-blue outline-none"
+                />
+                <button
+                  type="button"
+                  onclick="sincronizarDesdeNube(true)"
+                  class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold"
+                >
+                  Actualizar Lista
+                </button>
               </div>
-              <div id="selStudentPaymentBadge"></div>
+              <div id="studentVoucherSearchResults" class="space-y-2 max-h-56 overflow-y-auto"></div>
             </div>
 
-            <!-- Alerta si el alumno está DESAPROBADO -->
-            <div id="studentDisapprovedPaymentBlock" class="hidden p-5 rounded-2xl bg-red-50 border-2 border-red-300 text-red-900 space-y-1">
-              <h4 class="font-extrabold text-sm sm:text-base flex items-center gap-2">
-                ❌ PAGO NO HABILITADO — CONDICIÓN: DESAPROBADO
-              </h4>
-              <p class="text-xs sm:text-sm">
-                Su calificación registrada corresponde a la condición de <strong>DESAPROBADO</strong>, por lo cual <strong>no corresponde realizar el pago ni subir voucher de constancia</strong>.
-              </p>
-            </div>
-
-            <!-- Guía Visual del Voucher Banco de la Nación + Formulario de Subida -->
-            <div id="studentVoucherActiveFormBox" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-amber-50/60 p-5 rounded-2xl border border-amber-200">
-              <div class="lg:col-span-5 flex flex-col items-center">
-                <span class="text-xs font-bold uppercase text-amber-900 mb-2">Ejemplo: ¿Dónde ubicar el N° de Secuencia?</span>
-                <div class="w-full max-w-xs bg-white p-3.5 rounded-xl border-2 border-slate-300 shadow-sm font-mono text-[10px] text-slate-700 leading-tight select-none">
-                  <div class="flex justify-between items-center border-b border-slate-200 pb-1.5 mb-2">
-                    <span class="font-sans font-extrabold text-xs text-red-700">Banco de la Nación</span>
-                    <span>06/08/2026</span>
-                  </div>
-                  <p class="text-center font-bold">Recaudación Tasas Educativas</p>
-                  <p class="text-center mb-2">UNIV. NAC. PEDRO RUIZ GALLO</p>
-                  <div class="border border-red-400 bg-red-50/60 px-1.5 py-0.5 rounded mb-1">
-                    <strong>Concepto:</strong> 465 / Constancia Investigación
-                  </div>
-                  <p class="mb-2"><strong>Importe Total:</strong> S/. **.00</p>
-                  <div class="flex items-center justify-between pt-1 border-t border-dashed border-slate-300">
-                    <div class="border-2 border-red-600 bg-red-100 px-1.5 py-0.5 rounded font-extrabold text-red-800">
-                      0846569
-                    </div>
-                    <div class="border border-slate-400 px-1 py-0.5 rounded">06AGO2026</div>
-                    <div class="border border-slate-400 px-1 py-0.5 rounded">0761</div>
-                  </div>
-                  <div class="flex justify-between text-[9px] font-sans font-bold text-red-700 mt-1">
-                    <span>▲ Secuencia (7 dígitos)</span>
-                    <span>Fecha</span>
-                    <span>Agencia</span>
-                  </div>
+            <!-- PANEL DEL ALUMNO SELECCIONADO PARA SUBIR VOUCHER -->
+            <div id="studentVoucherUploadPanel" class="hidden border-t border-slate-200 pt-5 space-y-5">
+              <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <span id="selStudentGroup" class="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded bg-unprg-navy text-white">GRUPO CTIS001</span>
+                  <h3 id="selStudentName" class="text-base font-bold text-unprg-navy mt-1">-</h3>
+                  <p class="text-xs text-slate-600">
+                    Código: <strong id="selStudentCode" class="font-mono">-</strong> • Ingreso: <strong id="selStudentPlan">-</strong> • Correo: <span id="selStudentEmail">-</span>
+                  </p>
                 </div>
-              </div>
-
-              <div class="lg:col-span-7 space-y-4">
-                <h4 class="text-sm font-bold text-slate-800">
-                  Paso 2: Ingrese los 7 dígitos de Secuencia y suba la foto nítida de su Voucher
-                </h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label for="numeroVoucher" class="block text-sm font-semibold text-slate-700 mb-1">
-                      N° de Secuencia del Voucher <span class="text-red-600">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="numeroVoucher"
-                      maxlength="7"
-                      inputmode="numeric"
-                      placeholder="Ej. 0846569"
-                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-unprg-blue outline-none text-sm font-mono font-bold"
-                    />
-                    <p id="voucherCounterHint" class="text-[11px] text-slate-500 mt-1">Debe ingresar exactamente 7 dígitos numéricos (0 / 7)</p>
-                  </div>
-
-                  <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1">
-                      Fotografía del Voucher <span class="text-red-600">*</span>
-                    </label>
-                    <label
-                      for="voucherInput"
-                      class="cursor-pointer w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-unprg-navy hover:bg-unprg-blue text-white text-sm font-semibold shadow-sm transition"
-                    >
-                      Subir Foto del Voucher
-                    </label>
-                    <input
-                      type="file"
-                      id="voucherInput"
-                      accept="image/png, image/jpeg, image/jpg, image/webp"
-                      onchange="handleVoucherUpload(event)"
-                      class="hidden"
-                    />
-                    <p id="voucherFileName" class="text-[11px] text-slate-600 mt-1 truncate">
-                      PrimerNombre_PrimerApellido_NVoucher.jpg
-                    </p>
-                  </div>
-                </div>
-
-                <!-- Indicador de escaneo OCR de Voucher -->
-                <div id="voucherOcrStatusBox" class="hidden p-3 rounded-xl border text-xs font-semibold"></div>
-
-                <div id="voucherPreviewContainer" class="hidden bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-4">
-                  <div class="flex items-center gap-3">
-                    <img id="voucherPreviewImg" src="" alt="Voucher" class="w-20 h-20 object-contain rounded-lg border border-slate-200 bg-slate-50" />
-                    <div>
-                      <span id="voucherGeneratedTag" class="block text-xs font-bold text-emerald-700">Archivo verificado</span>
-                      <span class="text-[11px] text-slate-500">Comprobante bancario detectado correctamente.</span>
-                    </div>
-                  </div>
-                  <button type="button" onclick="clearVoucher()" class="text-xs text-red-600 font-bold hover:underline">Quitar</button>
-                </div>
-
-                <div class="flex justify-end gap-2 pt-2">
+                <div class="flex items-center gap-2">
+                  <div id="selStudentPaymentBadge"></div>
                   <button
                     type="button"
                     onclick="cerrarPanelVoucherAlumno()"
-                    class="px-4 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50"
+                    class="px-3 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs font-bold"
                   >
-                    Cancelar
+                    Cambiar Alumno
                   </button>
+                </div>
+              </div>
+
+              <!-- BLOQUEO SI EL ESTUDIANTE DESAPROBÓ O YA TIENE PAGO REGISTRADO -->
+              <div id="studentDisapprovedPaymentBlock" class="hidden p-4 rounded-xl bg-red-50 border border-red-200 text-center">
+                <p class="text-sm font-bold text-red-800">⚠️ Registro bloqueado para pago de constancia</p>
+                <p class="text-xs text-red-700 mt-1">
+                  Según el acta de evaluación, el estudiante figura en condición de <strong>DESAPROBADO</strong>, por lo que no corresponde realizar el pago de constancia en este grupo.
+                </p>
+              </div>
+
+              <!-- FORMULARIO ACTIVO DE VOUCHER -->
+              <div id="studentVoucherActiveFormBox" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    N° de Secuencia / Operación del Voucher <span class="text-red-600">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="numeroVoucher"
+                    maxlength="7"
+                    inputmode="numeric"
+                    placeholder="Ej. 0123456"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold focus:border-unprg-blue outline-none"
+                  />
+                  <p id="voucherCounterHint" class="text-[11px] text-slate-500 mt-1">Debe ingresar exactamente 7 dígitos numéricos (0 / 7)</p>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    Adjuntar Fotografía del Voucher <span class="text-red-600">*</span>
+                  </label>
+                  <label
+                    for="voucherInput"
+                    id="voucherDropZone"
+                    class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer bg-slate-50 hover:bg-blue-50/50 hover:border-unprg-blue transition px-4 text-center"
+                  >
+                    <p class="text-xs font-semibold text-slate-700">Haga clic aquí para seleccionar la foto del voucher</p>
+                    <p id="voucherFileName" class="text-[11px] text-unprg-blue font-semibold mt-1">Formato JPG, PNG o WEBP (Solo comprobantes bancarios)</p>
+                    <input id="voucherInput" type="file" accept="image/*" class="hidden" onchange="handleVoucherUpload(event)" />
+                  </label>
+                </div>
+
+                <!-- ESTADO DE VALIDACIÓN OCR DE LA IMAGEN -->
+                <div id="voucherOcrStatusBox" class="hidden md:col-span-2 p-3 rounded-xl border text-xs font-semibold"></div>
+
+                <!-- VISTA PREVIA DEL VOUCHER -->
+                <div id="voucherPreviewContainer" class="hidden md:col-span-2 p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-4">
+                    <img id="voucherPreviewImg" src="" alt="Vista previa voucher" class="w-20 h-20 object-cover rounded-lg border border-slate-300 shadow-sm" />
+                    <div>
+                      <p class="text-xs font-bold text-slate-800">Comprobante listo para enviar</p>
+                      <p id="voucherGeneratedTag" class="text-xs font-mono text-unprg-blue font-bold mt-0.5"></p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="clearVoucher()"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 border border-red-200 transition"
+                  >
+                    Quitar foto
+                  </button>
+                </div>
+
+                <div class="md:col-span-2 flex justify-end pt-3 border-t border-slate-100">
                   <button
                     type="button"
                     id="btnSaveStudentVoucher"
                     onclick="submitStudentPaymentVoucher()"
-                    class="px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="px-7 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 shadow-md transition disabled:opacity-50"
                   >
                     Registrar Comprobante de Pago
                   </button>
@@ -513,609 +456,493 @@
       </section>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- VISTA MODO ADMINISTRATIVO                                             -->
-    <!-- ===================================================================== -->
+    <!-- =================================================================== -->
+    <!-- PORTAL ADMINISTRATIVO (SOLO VISIBLE TRAS AUTENTICACIÓN)             -->
+    <!-- =================================================================== -->
     <div id="adminPortalWrapper" class="hidden space-y-6">
 
-      <!-- 1. BUSCADOR RÁPIDO -->
-      <section class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 sm:p-6 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
-            <h3 class="text-base sm:text-lg font-bold text-unprg-navy">
-              1. Búsqueda Rápida de Estudiante (Por Código, Apellidos o Nombres)
-            </h3>
-            <p class="text-xs text-slate-500">
-              Escriba cualquier coincidencia para gestionar y corregir datos del alumno, registrar notas, dar V°B° de pago o generar su constancia en PDF.
-            </p>
-          </div>
-          <div class="flex items-center gap-2">
-            <label for="adminGroupFilter" class="text-xs font-bold text-slate-600">Filtrar Grupo:</label>
-            <select id="adminGroupFilter" onchange="renderTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
-              <option value="ALL">Todos los Grupos</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div class="md:col-span-8 relative">
-            <input
-              type="text"
-              id="searchInput"
-              oninput="renderTable()"
-              placeholder="Buscar coincidencia por Código, Apellidos, Nombres o Expediente..."
-              class="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-unprg-blue/40 text-sm font-semibold focus:border-unprg-blue outline-none"
-            />
-            <svg class="w-5 h-5 text-unprg-blue absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
-          <div class="md:col-span-4">
-            <select
-              id="statusFilter"
-              onchange="renderTable()"
-              class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold bg-white outline-none"
-            >
-              <option value="ALL">Todos los estados</option>
-              <option value="PENDING_VB">Pendientes de V°B° Contabilidad</option>
-              <option value="APROBADO_PAGADO">Aprobados y Pagados (Constancia Lista)</option>
-              <option value="DESAPROBADO">Desaprobados</option>
-            </select>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. FICHA DE GESTIÓN ADMINISTRATIVA DEL ESTUDIANTE SELECCIONADO -->
+      <!-- EDITOR ADMINISTRATIVO DEL ESTUDIANTE SELECCIONADO -->
       <section id="adminEditorCard" class="hidden bg-white rounded-2xl shadow-md border-2 border-unprg-gold overflow-hidden">
-        <div class="bg-unprg-navy px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+        <div class="bg-unprg-navy px-6 py-4 text-white flex items-center justify-between">
           <div>
-            <span class="text-xs font-bold text-unprg-gold uppercase" id="editStudentGroupTag">GRUPO CTIS001 • CORRELATIVO #001</span>
-            <h3 class="text-base sm:text-lg font-bold" id="editStudentHeader">
-              Editando Expediente: APELLIDOS Y NOMBRES (CÓDIGO)
-            </h3>
+            <span id="editStudentGroupTag" class="text-[11px] font-bold uppercase text-unprg-gold">GRUPO CTIS001</span>
+            <h2 id="editStudentHeader" class="text-base sm:text-lg font-bold">Gestión de Expediente y Constancia</h2>
           </div>
-          <button type="button" onclick="closeAdminEditor()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">
-            Cerrar Ficha
-          </button>
+          <button type="button" onclick="closeAdminEditor()" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
         </div>
 
-        <form id="adminEditForm" onsubmit="saveAdminStudentChanges(event)" class="p-6 space-y-6">
+        <form id="adminEditForm" onsubmit="saveAdminStudentChanges(event)" class="p-6 space-y-5">
           <input type="hidden" id="editRecordId" />
           <input type="hidden" id="editOriginalCodigo" />
 
-          <!-- Datos del Alumno EDITABLES por el Administrador + Control de Voucher con V°B° Contabilidad -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <div class="lg:col-span-7 space-y-3">
-              <div class="flex items-center justify-between">
-                <p class="font-bold text-unprg-navy uppercase text-xs">Datos del Estudiante (Editables por Administración)</p>
-                <span class="text-[11px] text-slate-500">Última mod.: <strong id="roAuditoria"></strong></span>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                <div class="sm:col-span-4">
-                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Código Universitario</label>
-                  <input
-                    type="text"
-                    id="editCodigoAlumno"
-                    maxlength="7"
-                    required
-                    class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-mono font-bold uppercase"
-                  />
-                </div>
-
-                <div class="sm:col-span-8">
-                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Apellidos y Nombres del Alumno</label>
-                  <input
-                    type="text"
-                    id="editNombresAlumno"
-                    required
-                    class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold uppercase"
-                  />
-                </div>
-
-                <div class="sm:col-span-4">
-                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Semestre de Ingreso</label>
-                  <select id="editPlanAlumno" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold">
-                    <option value="2014-I">2014-I</option>
-                    <option value="2014-II">2014-II</option>
-                    <option value="2015-I">2015-I</option>
-                    <option value="2015-II">2015-II</option>
-                    <option value="2016-I">2016-I</option>
-                    <option value="2016-II">2016-II</option>
-                    <option value="2017-I">2017-I</option>
-                    <option value="2017-II">2017-II</option>
-                    <option value="2018-I">2018-I</option>
-                    <option value="2018-II">2018-II</option>
-                    <option value="2019-I">2019-I</option>
-                    <option value="2019-II">2019-II</option>
-                    <option value="2020-I">2020-I</option>
-                    <option value="2020-II">2020-II</option>
-                    <option value="2021-I">2021-I</option>
-                    <option value="2021-II">2021-II</option>
-                    <option value="2022-I">2022-I</option>
-                    <option value="2022-II">2022-II</option>
-                    <option value="2023-I">2023-I</option>
-                    <option value="2023-II">2023-II</option>
-                    <option value="2024-I">2024-I</option>
-                    <option value="2024-II">2024-II</option>
-                    <option value="2025-I">2025-I</option>
-                    <option value="2025-II">2025-II</option>
-                    <option value="2026-I">2026-I</option>
-                    <option value="2026-II">2026-II</option>
-                  </select>
-                </div>
-
-                <div class="sm:col-span-8">
-                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Correo Electrónico (Columna T en Sheets)</label>
-                  <input
-                    type="email"
-                    id="editCorreoAlumno"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm lowercase"
-                  />
-                </div>
-              </div>
+          <!-- DATOS DEL ESTUDIANTE -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase text-unprg-navy">Datos del Estudiante (Editables por Administrativo)</span>
+              <span class="text-[11px] text-slate-500">Última acción: <strong id="roAuditoria">-</strong></span>
             </div>
-
-            <!-- Control de Voucher y V°B° Contabilidad -->
-            <div class="lg:col-span-5 bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col justify-between gap-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-600">Voucher Subido por Alumno:</span>
-                <span id="roVoucherNum" class="font-mono text-xs font-extrabold text-slate-800">Sin registrar</span>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Código Universitario (7 car.)</label>
+                <input
+                  type="text"
+                  id="editCodigoAlumno"
+                  maxlength="7"
+                  required
+                  class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-mono font-bold uppercase focus:border-unprg-blue outline-none"
+                />
               </div>
-              <div id="roVoucherLinks" class="text-xs"></div>
-              <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                <span id="roEstadoPagoText" class="text-xs font-bold text-amber-700">Sin pago</span>
-                <button
-                  type="button"
-                  id="btnAprobarContabilidad"
-                  onclick="toggleVistoBuenoContabilidad()"
-                  class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  Dar V°B° Pago Confirmado
-                </button>
+              <div class="md:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Apellidos y Nombres</label>
+                <input
+                  type="text"
+                  id="editNombresAlumno"
+                  required
+                  class="w-full px-3 py-1.5 rounded-lg border border-slate-300 uppercase font-semibold focus:border-unprg-blue outline-none"
+                />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Semestre Ingreso</label>
+                <select id="editPlanAlumno" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white">
+                  <option value="2015-I">2015-I</option><option value="2015-II">2015-II</option>
+                  <option value="2016-I">2016-I</option><option value="2016-II">2016-II</option>
+                  <option value="2017-I">2017-I</option><option value="2017-II">2017-II</option>
+                  <option value="2018-I">2018-I</option><option value="2018-II">2018-II</option>
+                  <option value="2019-I">2019-I</option><option value="2019-II">2019-II</option>
+                  <option value="2020-I">2020-I</option><option value="2020-II">2020-II</option>
+                  <option value="2021-I">2021-I</option><option value="2021-II">2021-II</option>
+                  <option value="2022-I">2022-I</option><option value="2022-II">2022-II</option>
+                  <option value="2023-I">2023-I</option><option value="2023-II">2023-II</option>
+                  <option value="2024-I">2024-I</option><option value="2024-II">2024-II</option>
+                  <option value="2025-I">2025-I</option><option value="2025-II">2025-II</option>
+                  <option value="2026-I">2026-I</option><option value="2026-II">2026-II</option>
+                </select>
+              </div>
+              <div class="md:col-span-4">
+                <label class="block font-bold text-slate-700 mb-1">Correo Electrónico</label>
+                <input
+                  type="email"
+                  id="editCorreoAlumno"
+                  class="w-full px-3 py-1.5 rounded-lg border border-slate-300 lowercase focus:border-unprg-blue outline-none"
+                />
               </div>
             </div>
           </div>
 
-          <!-- Datos Grupales Compartidos -->
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-              <h4 class="text-xs font-extrabold uppercase tracking-wider text-unprg-blue">
-                Datos del Trámite Grupal (Compartidos por el Grupo)
-              </h4>
+          <!-- BLOQUE PAGO Y CONTABILIDAD (EDITABLE POR ADMINISTRATIVO) -->
+          <div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="text-xs font-extrabold uppercase text-emerald-900">Control de Pago (Contabilidad / Admin):</span>
+                <span id="roEstadoPagoText" class="text-xs font-bold text-slate-600">-</span>
+              </div>
               <button
                 type="button"
-                onclick="aplicarDatosGrupalesATodos()"
-                class="px-3 py-1.5 rounded-lg bg-unprg-light hover:bg-blue-100 text-unprg-navy border border-blue-300 text-xs font-bold transition"
+                id="btnAprobarContabilidad"
+                onclick="toggleVistoBuenoContabilidad()"
+                class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition"
               >
-                Aplicar estos 4 datos a todo el grupo
+                Dar V°B° Pago Confirmado
               </button>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-              <div class="md:col-span-3">
-                <label class="block text-xs font-bold text-slate-700 mb-1">N° de Expediente</label>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-emerald-200/80">
+              <div>
+                <label class="block text-[11px] font-bold text-emerald-950 mb-1">N° Secuencia Voucher (7 dígitos)</label>
                 <input
                   type="text"
-                  id="expediente"
-                  placeholder="Ej. EXP-2026-0142"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase font-medium"
+                  id="adminNumeroVoucher"
+                  maxlength="7"
+                  inputmode="numeric"
+                  placeholder="Ej. 0123456"
+                  class="w-full px-3 py-1.5 rounded-lg border border-emerald-300 bg-white font-mono text-xs font-bold focus:border-unprg-blue outline-none"
                 />
-                <span class="text-[10px] text-slate-400">Ejemplo: EXP-2026-0142</span>
               </div>
 
-              <div class="md:col-span-3">
-                <label class="block text-xs font-bold text-slate-700 mb-1">N° Doc. que Envía Proyecto</label>
+              <div>
+                <label class="block text-[11px] font-bold text-emerald-950 mb-1">Subir / Reemplazar Foto Voucher</label>
                 <input
-                  type="text"
-                  id="docEnviaProyecto"
-                  placeholder="Ej. OFICIO N° 045-2026-EPIS"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase"
+                  type="file"
+                  id="adminVoucherFileInput"
+                  accept="image/*"
+                  onchange="handleAdminVoucherUpload(event)"
+                  class="w-full text-xs text-slate-700 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-unprg-navy file:text-white hover:file:bg-unprg-blue cursor-pointer"
                 />
-                <span class="text-[10px] text-slate-400">Ejemplo: OFICIO N° 045-2026-EPIS</span>
+                <p id="adminVoucherFileStatus" class="text-[11px] text-slate-600 mt-1"></p>
               </div>
 
-              <div class="md:col-span-3">
-                <label class="block text-xs font-bold text-slate-700 mb-1">N° Doc. que Asigna Profesor</label>
-                <input
-                  type="text"
-                  id="docAsignaProfesor"
-                  placeholder="Ej. MEMO N° 112-2026-DIR-EPIS"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase"
-                />
-                <span class="text-[10px] text-slate-400">Ejemplo: MEMO N° 112-2026-DIR-EPIS</span>
-              </div>
-
-              <div class="md:col-span-3">
-                <label class="block text-xs font-bold text-slate-700 mb-1">Fecha Presentación Inf. Final</label>
-                <input
-                  type="date"
-                  id="fechaInformeFinal"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
-                />
-                <span class="text-[10px] text-slate-400">Ejemplo: 15/12/2026</span>
+              <div class="flex flex-col justify-center">
+                <span class="block text-[11px] font-bold text-emerald-950 mb-1">Comprobante Actual:</span>
+                <div id="roVoucherLinks" class="text-xs"></div>
               </div>
             </div>
           </div>
 
-          <!-- Datos Académicos y Evaluación Individual -->
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 pt-2 border-t border-slate-100">
-            <div class="md:col-span-3">
-              <label class="block text-xs font-bold text-slate-700 mb-1">Docente de Investigación</label>
-              <input
-                type="text"
-                id="docenteInvestigacion"
-                value="ING. NAUCA"
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase font-semibold"
-              />
+          <!-- DATOS GRUPALES Y ACADÉMICOS -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Expediente (Grupal)</label>
+              <input type="text" id="expediente" placeholder="EXP-2026-00412" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase" />
             </div>
 
-            <div class="md:col-span-4">
-              <label class="block text-xs font-bold text-slate-700 mb-1">Resolución Decanal</label>
-              <input
-                type="text"
-                id="resolucionAprobacion"
-                value="RESOLUCIÓN DECANAL N° 550-2024-UNPRG-FICSA"
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase font-semibold"
-              />
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">N° Doc. Envía Proyecto (Grupal)</label>
+              <input type="text" id="docEnviaProyecto" placeholder="OFICIO N° 045-2026-EPIS" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase" />
             </div>
 
-            <div class="md:col-span-2">
-              <label class="block text-xs font-bold text-slate-700 mb-1">Horas (Editable)</label>
-              <input
-                type="text"
-                id="horasDuracion"
-                value="64 HORAS"
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase font-bold"
-              />
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">N° Doc. Asigna Profesor (Grupal)</label>
+              <input type="text" id="docAsignaProfesor" placeholder="MEMO N° 018-2026-DEPIS" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase" />
             </div>
 
-            <div class="md:col-span-3">
-              <label class="block text-xs font-bold text-slate-700 mb-1">Modalidad</label>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Fecha Presentación Informe Final</label>
+              <input type="date" id="fechaInformeFinal" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Docente del Curso</label>
+              <input type="text" id="docenteInvestigacion" value="ING. NAUCA" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase font-semibold" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Modalidad de Enseñanza</label>
               <select id="modalidadEnsenanza" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                <option value="">-- Seleccione --</option>
+                <option value="">Seleccione...</option>
                 <option value="PRESENCIAL">PRESENCIAL</option>
-                <option value="VIRTUAL">VIRTUAL</option>
+                <option value="VIRTUAL / NO PRESENCIAL">VIRTUAL / NO PRESENCIAL</option>
                 <option value="SEMIPRESENCIAL">SEMIPRESENCIAL</option>
               </select>
             </div>
 
-            <!-- Nota (0 - 20) -->
-            <div class="md:col-span-2">
-              <label class="block text-xs font-bold text-slate-700 mb-1">Nota (0 - 20)</label>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Resolución de Aprobación</label>
+              <input type="text" id="resolucionAprobacion" value="RESOLUCIÓN DECANAL N° 550-2024-UNPRG-FICSA" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Horas de Duración</label>
+              <input type="text" id="horasDuracion" value="64 HORAS" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Calificativo (0 a 20)</label>
               <input
                 type="number"
                 id="calificativo"
                 min="0"
                 max="20"
+                step="1"
                 oninput="autoActualizarCondicionNota()"
-                placeholder="Ej. 16"
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-extrabold text-center"
+                placeholder="Ej. 17"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold"
               />
             </div>
 
-            <!-- Condición Académica Automática -->
-            <div class="md:col-span-3">
-              <label class="block text-xs font-bold text-slate-700 mb-1">Condición (Automática)</label>
-              <select
-                id="estadoAcademico"
-                disabled
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-slate-100 text-slate-800 cursor-not-allowed"
-              >
-                <option value="">-- Sin Nota --</option>
-                <option value="APROBADO">✅ APROBADO (11 - 20)</option>
-                <option value="DESAPROBADO">❌ DESAPROBADO (0 - 10)</option>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Condición Automática (Nota ≥ 11)</label>
+              <select id="estadoAcademico" disabled class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-slate-100 font-bold text-slate-800 cursor-not-allowed">
+                <option value="">Sin nota</option>
+                <option value="APROBADO">APROBADO (11 - 20)</option>
+                <option value="DESAPROBADO">DESAPROBADO (00 - 10)</option>
               </select>
             </div>
 
-            <!-- N° de Constancia Correlativo Automático -->
-            <div class="md:col-span-3">
-              <label class="block text-xs font-bold text-slate-700 mb-1">N° Constancia (Correlativo)</label>
-              <input
-                type="text"
-                id="documentoEntregado"
-                readonly
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-100 text-slate-800 text-sm font-mono font-bold"
-              />
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">N° Constancia (Correlativo Automático)</label>
+              <input type="text" id="documentoEntregado" readonly class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-slate-100 font-mono font-bold text-unprg-navy" />
             </div>
 
-            <!-- Observación -->
-            <div class="md:col-span-4">
+            <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Observación</label>
-              <input
-                type="text"
-                id="observacion"
-                placeholder="Observaciones..."
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
-              />
+              <input type="text" id="observacion" placeholder="OBSERVACIONES..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase" />
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
             <button
               type="button"
-              onclick="closeAdminEditor()"
-              class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50"
+              onclick="aplicarDatosGrupalesATodos()"
+              class="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-unprg-navy border border-blue-200 text-xs font-bold transition"
             >
-              Cancelar
+              Aplicar Expediente y Documentos a Todo el Grupo
             </button>
-            <button
-              type="submit"
-              id="btnSaveAdminEdit"
-              class="px-6 py-2.5 rounded-xl bg-unprg-navy hover:bg-unprg-blue text-white font-bold text-sm shadow-md transition"
-            >
-              Guardar Cambios del Estudiante
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="closeAdminEditor()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+                Cancelar
+              </button>
+              <button type="submit" id="btnSaveAdminEdit" class="px-6 py-2.5 rounded-xl bg-unprg-navy hover:bg-unprg-blue text-white text-xs font-bold shadow">
+                Guardar Cambios del Estudiante
+              </button>
+            </div>
           </div>
         </form>
       </section>
 
-      <!-- 3. TABLA DE REGISTROS ADMINISTRATIVOS -->
+      <!-- TABLA ADMINISTRATIVA DE ESTUDIANTES -->
       <section class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
-        <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-base sm:text-lg font-bold text-unprg-navy flex items-center gap-2">
-            Registros del Sistema
-            <span id="totalCounter" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-unprg-light text-unprg-navy border border-blue-200">
-              0 registros
-            </span>
-          </h3>
-          <span class="text-xs text-slate-500">
-            La Constancia (Vista Previa y PDF) solo se habilita si está <strong>APROBADO (11-20)</strong> y tiene <strong>V°B° de Pago Confirmado</strong>.
-          </span>
+        <div class="p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-slate-50/70">
+          <div>
+            <h3 class="text-base font-bold text-unprg-navy">Padrón General de Inscritos y Control de Constancias</h3>
+            <p id="totalCounter" class="text-xs text-slate-500 mt-0.5">0 registros</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="adminGroupFilter" onchange="renderTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="ALL">Todos los Grupos</option>
+            </select>
+            <input
+              type="text"
+              id="searchInput"
+              oninput="renderTable()"
+              placeholder="Buscar código, nombre o expediente..."
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-56"
+            />
+            <select id="statusFilter" onchange="renderTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <option value="ALL">Todos los estados</option>
+              <option value="PENDING_VB">En espera V°B° Pago</option>
+              <option value="APROBADO_PAGADO">Aptos para Constancia</option>
+              <option value="DESAPROBADO">Desaprobados</option>
+            </select>
+          </div>
         </div>
 
-        <div class="overflow-x-auto custom-scrollbar">
-          <table class="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
-            <thead class="bg-unprg-navy text-white uppercase text-[11px] tracking-wider">
-              <tr>
-                <th class="px-3 py-3 font-bold">N°</th>
-                <th class="px-3 py-3 font-bold">Grupo</th>
-                <th class="px-3 py-3 font-bold">Código</th>
-                <th class="px-3 py-3 font-bold">Apellidos y Nombres</th>
-                <th class="px-3 py-3 font-bold">Ing.</th>
-                <th class="px-3 py-3 font-bold">Correo</th>
-                <th class="px-3 py-3 font-bold">Estado Pago</th>
-                <th class="px-3 py-3 font-bold">Voucher</th>
-                <th class="px-3 py-3 font-bold">Nota / Condición</th>
-                <th class="px-3 py-3 font-bold">N° Constancia</th>
-                <th class="px-3 py-3 font-bold">Auditoría (Quién Modificó)</th>
-                <th class="px-3 py-3 font-bold text-right">Acciones</th>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-unprg-navy text-white text-[11px] uppercase tracking-wider">
+                <th class="px-3 py-3">N°</th>
+                <th class="px-3 py-3">Grupo</th>
+                <th class="px-3 py-3">Código</th>
+                <th class="px-3 py-3">Apellidos y Nombres</th>
+                <th class="px-3 py-3">Ingreso</th>
+                <th class="px-3 py-3">Correo</th>
+                <th class="px-3 py-3">Estado Pago</th>
+                <th class="px-3 py-3">Voucher</th>
+                <th class="px-3 py-3">Nota / Condición</th>
+                <th class="px-3 py-3">N° Constancia</th>
+                <th class="px-3 py-3">Auditoría</th>
+                <th class="px-3 py-3 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody id="recordsTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+            <tbody id="recordsTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
           </table>
         </div>
       </section>
     </div>
   </main>
 
-  <footer class="bg-slate-900 text-slate-400 text-xs py-5 mt-12 border-t border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <p>© 2026 - 2027 Universidad Nacional Pedro Ruiz Gallo — Escuela Profesional de Ingeniería de Sistemas (EPIS).</p>
-      <p class="text-slate-500">Lambayeque, Perú • Sistema de Acreditación de Investigación</p>
-    </div>
-  </footer>
-
-  <!-- MODAL 1: Vista Previa de Inscripción del Estudiante -->
-  <div id="studentPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-unprg-navy px-6 py-4 text-white flex items-center justify-between border-b-4 border-unprg-gold">
-        <h3 class="font-bold text-base">Vista Previa — Confirme sus Datos de Inscripción</h3>
-        <button type="button" onclick="closeStudentPreviewModal()" class="text-slate-300 hover:text-white text-2xl leading-none">&times;</button>
+  <!-- MODAL DE CONFIRMACIÓN DE INSCRIPCIÓN DEL ESTUDIANTE -->
+  <div id="studentPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-unprg-navy text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-sm font-bold">Confirmar Datos de Inscripción</h3>
+        <button type="button" onclick="closeStudentPreviewModal()" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
       </div>
-      <div class="p-6 space-y-4 text-sm">
-        <p class="text-slate-600 text-xs sm:text-sm">
-          Verifique que su código, nombres, semestre de ingreso y correo electrónico estén escritos sin errores antes de registrar.
-        </p>
+      <div class="p-5 space-y-3 text-xs">
         <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2">
-          <div class="flex justify-between border-b pb-1.5"><span class="text-slate-500">Grupo:</span><span id="prevGrupo" class="font-bold text-unprg-navy"></span></div>
-          <div class="flex justify-between border-b pb-1.5"><span class="text-slate-500">Código Universitario:</span><span id="prevCodigo" class="font-mono font-bold text-unprg-navy"></span></div>
-          <div class="flex justify-between border-b pb-1.5"><span class="text-slate-500">Apellidos y Nombres:</span><span id="prevNombres" class="font-bold text-right"></span></div>
-          <div class="flex justify-between border-b pb-1.5"><span class="text-slate-500">Semestre Ingreso:</span><span id="prevPlan" class="font-bold"></span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Correo Electrónico:</span><span id="prevCorreo" class="font-semibold text-unprg-blue"></span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Grupo:</span><strong id="prevGrupo" class="text-unprg-navy"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Código:</span><strong id="prevCodigo" class="font-mono"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Estudiante:</span><strong id="prevNombres" class="text-right"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Ingreso:</span><strong id="prevPlan"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Correo:</span><strong id="prevCorreo"></strong></div>
         </div>
-        <div class="flex justify-end gap-3">
-          <button type="button" onclick="closeStudentPreviewModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">No, Corregir</button>
-          <button type="button" id="btnConfirmStudentSubmit" onclick="confirmarInscripcionEstudiante()" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow">Sí, Confirmar Inscripción</button>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeStudentPreviewModal()" class="px-4 py-2 rounded-xl font-bold text-slate-600 hover:bg-slate-100">Editar</button>
+          <button type="button" id="btnConfirmStudentSubmit" onclick="confirmarInscripcionEstudiante()" class="px-5 py-2 rounded-xl font-bold text-white bg-emerald-700 hover:bg-emerald-800">
+            Sí, Confirmar Inscripción
+          </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: Acceso Administrativo (Usuario visible + Contraseña oculta) -->
-  <div id="adminAuthModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-unprg-navy px-6 py-4 text-white flex items-center justify-between">
-        <h3 class="font-bold text-base">Acceso Administrativo EPIS</h3>
-        <button type="button" onclick="closeAdminAuthModal()" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
+  <!-- MODAL CREAR NUEVO GRUPO (SOLO ADMIN) -->
+  <div id="newGroupModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-unprg-navy text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-sm font-bold">Abrir Nuevo Grupo de Investigación</h3>
+        <button type="button" onclick="closeNewGroupModal()" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
       </div>
-      <form onsubmit="verifyAdminCredentials(event)" class="p-6 space-y-4" autocomplete="off">
-        <p class="text-sm text-slate-600">Ingrese su usuario y contraseña institucional para acceder al panel administrativo.</p>
+      <form onsubmit="crearNuevoGrupoAdmin(event)" class="p-5 space-y-4 text-xs">
         <div>
-          <label for="adminUserInput" class="block text-sm font-semibold text-slate-700 mb-1">Usuario Administrativo</label>
-          <input type="text" id="adminUserInput" required placeholder="ADMIN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-unprg-blue outline-none text-sm font-mono uppercase" />
+          <label class="block font-bold text-slate-700 mb-1">Código del Nuevo Grupo</label>
+          <input type="text" id="newGroupCodeInput" required placeholder="Ej. CTIS002" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-mono font-bold uppercase" />
         </div>
         <div>
-          <label for="adminPasswordInput" class="block text-sm font-semibold text-slate-700 mb-1">Contraseña Institucional</label>
-          <input type="password" id="adminPasswordInput" required placeholder="••••••••••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-unprg-blue outline-none text-sm font-mono" />
+          <label class="block font-bold text-slate-700 mb-1">Capacidad Máxima de Estudiantes</label>
+          <input type="number" id="newGroupCapacityInput" min="1" max="200" value="30" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Fecha y Hora Límite de Inscripción</label>
+          <input type="datetime-local" id="newGroupDeadlineInput" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Carga Horaria</label>
+          <input type="text" id="newGroupHoursInput" value="64 HORAS" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 uppercase" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeNewGroupModal()" class="px-4 py-2 rounded-xl font-bold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl font-bold text-white bg-unprg-navy hover:bg-unprg-blue">Crear y Activar Grupo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE AUTENTICACIÓN ADMINISTRATIVA -->
+  <div id="adminAuthModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-unprg-navy text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-sm font-bold">Acceso Administrativo EPIS</h3>
+        <button type="button" onclick="closeAdminAuthModal()" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="verifyAdminCredentials(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Usuario Administrativo</label>
+          <input
+            type="text"
+            id="adminUserInput"
+            required
+            autocomplete="off"
+            placeholder="Ingrese usuario"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-semibold focus:border-unprg-blue outline-none"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Contraseña</label>
+          <input
+            type="password"
+            id="adminPasswordInput"
+            required
+            autocomplete="off"
+            placeholder="Ingrese contraseña"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-unprg-blue outline-none"
+          />
         </div>
         <p id="adminAuthError" class="hidden text-xs text-red-600 font-semibold">Usuario o contraseña incorrectos.</p>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeAdminAuthModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-unprg-navy hover:bg-unprg-blue text-white text-sm font-bold shadow">Ingresar</button>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeAdminAuthModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-unprg-navy hover:bg-unprg-blue">Ingresar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 3: Crear Nuevo Grupo -->
-  <div id="newGroupModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-unprg-navy px-6 py-4 text-white flex items-center justify-between border-b-4 border-unprg-gold">
-        <h3 class="font-bold text-base">Aperturar Nuevo Grupo de Acreditación</h3>
-        <button type="button" onclick="closeNewGroupModal()" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-      <form onsubmit="crearNuevoGrupoAdmin(event)" class="p-6 space-y-4">
+  <!-- MODAL VISTA PREVIA Y DESCARGA PDF DE LA CONSTANCIA OFICIAL -->
+  <div id="constanciaModal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-300 my-6">
+      <div class="bg-unprg-navy text-white px-6 py-3.5 flex items-center justify-between no-print">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Identificador del Nuevo Grupo</label>
-          <input type="text" id="newGroupCodeInput" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold uppercase bg-slate-50" />
+          <h3 class="text-sm font-bold">Vista Previa de Constancia Oficial</h3>
+          <p class="text-[11px] text-slate-300">Verificada: Nota Aprobatoria + V°B° Pago Confirmado</p>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Capacidad Máxima de Estudiantes</label>
-          <input type="number" id="newGroupCapacityInput" required min="1" max="200" value="30" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Fecha y Hora Límite de Inscripción</label>
-          <input type="datetime-local" id="newGroupDeadlineInput" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Horas Académicas del Grupo (Editable)</label>
-          <input type="text" id="newGroupHoursInput" required value="64 HORAS" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm uppercase font-bold" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeNewGroupModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow">Crear y Activar Grupo</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 4: Visor de Voucher -->
-  <div id="voucherModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-200">
-      <div class="bg-unprg-navy px-6 py-4 text-white flex items-center justify-between">
-        <h3 class="font-bold text-base" id="voucherModalTitle">Comprobante de Pago</h3>
-        <button type="button" onclick="closeVoucherModal()" class="text-slate-300 hover:text-white text-2xl leading-none">&times;</button>
-      </div>
-      <div class="p-6 bg-slate-100 flex items-center justify-center max-h-[65vh] overflow-auto">
-        <img id="voucherModalImg" src="" alt="Voucher" class="max-w-full max-h-[55vh] rounded-xl shadow bg-white" />
-      </div>
-      <div class="px-6 py-4 bg-white border-t flex justify-end">
-        <button type="button" onclick="closeVoucherModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold">Cerrar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 5: Conexión Google Sheets / Drive -->
-  <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-unprg-navy px-6 py-4 text-white flex items-center justify-between">
-        <h3 class="font-bold text-base">Conexión Google Sheets y Drive</h3>
-        <button type="button" onclick="toggleCloudModal(false)" class="text-slate-300 hover:text-white text-2xl leading-none">&times;</button>
-      </div>
-      <div class="p-6 space-y-4 text-sm">
-        <input type="url" id="webhookUrlInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono" />
-        <div class="flex gap-2">
-          <button type="button" onclick="probarConexionDesdeModal()" class="px-4 py-2 rounded-xl bg-unprg-gold text-unprg-navy font-bold text-xs">Probar Conexión</button>
-          <button type="button" onclick="saveWebhookUrl()" class="px-4 py-2 rounded-xl bg-unprg-navy text-white font-semibold text-xs">Guardar URL</button>
-        </div>
-        <div id="pingResultBox" class="hidden p-3 rounded-xl border text-xs"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 6: VISTA PREVIA DE CONSTANCIA + DESCARGA DIRECTA EN PDF -->
-  <div id="constanciaModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[95vh] flex flex-col">
-      <div class="bg-unprg-navy px-6 py-4 text-white flex items-center justify-between shrink-0">
-        <h3 class="font-bold text-base">Vista Previa de Constancia Oficial EPIS</h3>
-        <button type="button" onclick="closeConstanciaModal()" class="text-slate-300 hover:text-white text-2xl leading-none">&times;</button>
-      </div>
-
-      <div class="overflow-y-auto bg-slate-200/70 p-4 sm:p-6 flex justify-center">
-        <div
-          id="constanciaPrintableArea"
-          class="bg-white text-slate-900 w-full max-w-[720px] px-10 sm:px-14 py-10 shadow-md flex flex-col justify-between"
-          style="font-family: 'Times New Roman', Georgia, serif; min-height: 920px;"
-        >
-          <div>
-            <!-- Encabezado Institucional -->
-            <div class="flex items-start justify-between border-b-2 border-slate-800 pb-3">
-              <div class="flex items-center gap-3">
-                <div class="w-14 h-14 rounded-full border-2 border-slate-800 flex items-center justify-center shrink-0">
-                  <span class="text-xs font-extrabold text-slate-900 text-center leading-none">UNPRG<br/>1970</span>
-                </div>
-                <div class="leading-tight">
-                  <p class="text-xs font-bold text-slate-800 uppercase">Universidad Nacional</p>
-                  <p class="text-base font-extrabold text-slate-900 uppercase">PEDRO RUIZ GALLO</p>
-                </div>
-              </div>
-              <div class="text-right text-[11px] leading-snug text-slate-800 uppercase font-semibold">
-                <p>FACULTAD DE INGENIERÍA CIVIL,</p>
-                <p>DE SISTEMAS Y DE ARQUITECTURA</p>
-                <p class="font-extrabold text-slate-900">ESCUELA PROFESIONAL DE</p>
-                <p class="font-extrabold text-slate-900">INGENIERÍA DE SISTEMAS</p>
-              </div>
-            </div>
-
-            <p class="text-center text-xs italic font-semibold text-slate-800 mt-3">
-              "Año de la Esperanza y el Fortalecimiento de la Democracia"
-            </p>
-
-            <div class="text-center mt-8 mb-8">
-              <h1 class="text-xl sm:text-2xl font-extrabold tracking-wide text-slate-900 underline">
-                CONSTANCIA N° <span id="constNumero">001-2027-EPIS-FICSA</span>
-              </h1>
-            </div>
-
-            <div class="space-y-5 text-[15px] leading-relaxed text-justify text-slate-900">
-              <p class="indent-10">
-                Quien suscribe, director de la Escuela Profesional de Ingeniería de Sistemas, de la Facultad de Ingeniería Civil, de Sistemas y de Arquitectura, de la Universidad Nacional Pedro Ruiz Gallo. <strong>HACE CONSTAR QUE:</strong>
-              </p>
-
-              <p id="constNombres" class="text-center text-lg sm:text-xl font-extrabold uppercase tracking-wide py-2 text-slate-900">
-                APELLIDOS Y NOMBRES DEL ESTUDIANTE
-              </p>
-
-              <p class="indent-10">
-                Estudiante de la Escuela Profesional de Ingeniería de Sistemas, con código universitario N° <strong id="constCodigo">0000000</strong>, según <strong id="constResolucion">RESOLUCIÓN DECANAL N° 550-2024-UNPRG-FICSA</strong>, ha aprobado el curso co-curricular <strong>Trabajo de Investigación en Ingeniería de Sistemas</strong> con el calificativo de <strong id="constCalificativoTexto">dieciséis (16)</strong>, con una duración de <strong id="constHorasTexto">64 horas académicas</strong> equivalente a <strong>3 créditos</strong>.
-              </p>
-
-              <p class="indent-10">
-                Se expide la presente a solicitud del interesado(a), para los fines pertinentes, <span id="constFechaRedactada"></span>.
-              </p>
-            </div>
-          </div>
-
-          <!-- Firma del Director de Escuela (Siempre visible y completa) -->
-          <div class="mt-24 pt-6 pb-4 text-center">
-            <div class="w-80 sm:w-96 mx-auto border-t-2 border-slate-900 pt-2 leading-snug">
-              <p class="text-xs sm:text-sm font-extrabold uppercase text-slate-900">
-                MG. ING. ROBERTO CARLOS ARTEAGA LORA
-              </p>
-              <p class="text-xs font-bold uppercase text-slate-800">
-                DIRECTOR ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0">
-        <span class="text-xs font-semibold text-emerald-800">✅ Verificado: Estudiante Aprobado + Pago Confirmado (V°B°)</span>
         <div class="flex items-center gap-2">
           <button
             type="button"
             onclick="descargarConstanciaPDF()"
-            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-bold shadow transition"
+            class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            Descargar Constancia en PDF
+            Descargar Constancia (.PDF)
           </button>
-          <button type="button" onclick="closeConstanciaModal()" class="px-4 py-2.5 rounded-xl bg-unprg-navy text-white text-sm font-bold">
-            Cerrar
+          <button
+            type="button"
+            onclick="window.print()"
+            class="px-3.5 py-1.5 rounded-lg bg-unprg-gold text-unprg-navy text-xs font-bold"
+          >
+            Imprimir
           </button>
+          <button type="button" onclick="closeConstanciaModal()" class="text-white/80 hover:text-white text-2xl leading-none ml-2">&times;</button>
+        </div>
+      </div>
+
+      <!-- HOJA A4 IMPRIMIBLE DE LA CONSTANCIA -->
+      <div id="constanciaPrintableArea" class="bg-white p-8 sm:p-12 text-slate-900 font-serif leading-relaxed">
+        <div class="text-center border-b-2 border-slate-800 pb-4">
+          <p class="text-xs sm:text-sm font-bold tracking-wide uppercase">
+            UNIVERSIDAD NACIONAL “PEDRO RUIZ GALLO”
+          </p>
+          <p class="text-xs font-bold uppercase mt-0.5">
+            FACULTAD DE INGENIERÍA CIVIL, DE SISTEMAS Y DE ARQUITECTURA
+          </p>
+          <p class="text-xs font-bold uppercase mt-0.5">
+            ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS
+          </p>
+        </div>
+
+        <div class="text-center mt-8 mb-6">
+          <h2 class="text-xl sm:text-2xl font-bold tracking-widest underline underline-offset-4">
+            CONSTANCIA
+          </h2>
+          <p class="text-sm font-bold mt-2 font-sans">
+            N° <span id="constNumero">001-2027-EPIS-FICSA</span>
+          </p>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-[15px] text-justify">
+          <p class="font-bold">
+            EL DIRECTOR DE LA ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS DE LA FACULTAD DE INGENIERÍA CIVIL, DE SISTEMAS Y DE ARQUITECTURA DE LA UNIVERSIDAD NACIONAL “PEDRO RUIZ GALLO”
+          </p>
+
+          <p class="font-bold">HACE CONSTAR:</p>
+
+          <p>
+            Que, el(la) Sr.(ita) <strong id="constNombres" class="uppercase">APELLIDOS Y NOMBRES</strong> con Código Universitario N° <strong id="constCodigo">0000000</strong> estudiante de la Escuela Profesional de Ingeniería de Sistemas, ha participado y aprobado el curso de <strong>ACREDITACIÓN DE INVESTIGACIÓN</strong> aprobado con <strong id="constResolucion">RESOLUCIÓN DECANAL N° 550-2024-UNPRG-FICSA</strong>, obteniendo un calificativo de <strong id="constCalificativoTexto">diecisiete (17)</strong> y con una duración de <strong id="constHorasTexto">64 horas</strong> académicas.
+          </p>
+
+          <p>
+            Se expide la presente constancia a solicitud del interesado(a), para los fines que estime conveniente.
+          </p>
+        </div>
+
+        <div class="text-right mt-10 text-sm">
+          <p>Lambayeque, <span id="constFechaRedactada">a los 06 días del mes de diciembre del año dos mil veintiséis</span>.</p>
+        </div>
+
+        <div class="mt-20 pt-6 text-center">
+          <div class="w-64 mx-auto border-t border-slate-800 pt-2">
+            <p class="text-xs font-bold uppercase">Dirección de Escuela Profesional</p>
+            <p class="text-[11px] text-slate-600">Ingeniería de Sistemas — FICSA — UNPRG</p>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast de Notificaciones -->
-  <div id="toastNotification" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3">
+  <!-- MODAL VOUCHER -->
+  <div id="voucherModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="bg-unprg-navy text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="voucherModalTitle" class="text-sm font-bold">Comprobante</h3>
+        <button type="button" onclick="closeVoucherModal()" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 bg-slate-100 flex justify-center">
+        <img id="voucherModalImg" src="" alt="Voucher" class="max-h-[70vh] rounded-lg shadow border border-slate-300" />
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NUBE -->
+  <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="bg-unprg-navy text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-sm font-bold">Conexión Google Sheets y Drive</h3>
+        <button type="button" onclick="toggleCloudModal(false)" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-6 space-y-4 text-xs">
+        <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono" />
+        <div id="pingResultBox" class="hidden p-3 rounded-xl border text-xs"></div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="probarConexionDesdeModal()" class="px-4 py-2 rounded-xl font-semibold text-unprg-navy bg-blue-50 border border-blue-200">Probar Conexión</button>
+          <button type="button" onclick="saveWebhookUrl()" class="px-5 py-2 rounded-xl font-bold text-white bg-unprg-navy">Guardar URL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN FLOTANTE -->
+  <div id="toastNotification" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-xs font-medium no-print">
     <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-    <p id="toastMessage" class="text-xs sm:text-sm font-medium"></p>
+    <span id="toastMessage"></span>
   </div>
 
   <script src="conexion.js"></script>
