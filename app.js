@@ -235,15 +235,30 @@ function checkDuplicatesLive() {
 }
 
 // =========================================================================
-// 3. SINCRONIZACIÓN DE DATOS CON GOOGLE SHEETS
+// 3. RESCATE DE REGISTROS LOCALES Y SINCRONIZACIÓN CON GOOGLE SHEETS
 // =========================================================================
 function loadRecords() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    records = saved ? JSON.parse(saved) : [];
-  } catch (e) {
-    records = [];
+  const keysToTry = [
+    STORAGE_KEY,
+    'unprg_epis_investigacion_records_v7',
+    'unprg_epis_investigacion_records_v6',
+    'unprg_epis_investigacion_records_v5'
+  ];
+
+  for (const k of keysToTry) {
+    try {
+      const saved = localStorage.getItem(k);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          records = parsed;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+          return;
+        }
+      }
+    } catch (e) {}
   }
+  records = [];
 }
 
 function saveRecords() {
@@ -305,6 +320,8 @@ async function sincronizarDesdeNube(notificar = true) {
     saveRecords();
     renderTable();
     if (notificar) showToast(`Sincronizado (${records.length} registros).`, 'success');
+  } else if (notificar) {
+    showToast('No se pudo conectar con Google Sheets. Verifique la URL en Estado Excel / Drive.', 'warning');
   }
 }
 
@@ -1165,7 +1182,7 @@ function obtenerFechaActualRedactada() {
   const hoy = new Date();
   const dia = hoy.getDate();
   const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  const anios = { 2026: 'dos mil veintiséis', 2027: 'dos mil veintiséis', 2028: 'dos mil veintiocho' };
+  const anios = { 2026: 'dos mil veintiséis', 2027: 'dos mil veintisiete', 2028: 'dos mil veintiocho' };
   return `a los ${dia} días del mes de ${meses[hoy.getMonth()]} del año ${anios[hoy.getFullYear()] || hoy.getFullYear()}`;
 }
 
