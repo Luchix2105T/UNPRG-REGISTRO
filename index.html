@@ -388,8 +388,8 @@
 
               <!-- FORMULARIO ACTIVO DE VOUCHER -->
               <div id="studentVoucherActiveFormBox" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                <div class="space-y-2.5">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
                     N° de Secuencia / Operación del Voucher <span class="text-red-600">*</span>
                   </label>
                   <input
@@ -400,7 +400,44 @@
                     placeholder="Ej. 0123456"
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold focus:border-unprg-blue outline-none"
                   />
-                  <p id="voucherCounterHint" class="text-[11px] text-slate-500 mt-1">Debe ingresar exactamente 7 dígitos numéricos (0 / 7)</p>
+                  <p id="voucherCounterHint" class="text-[11px] text-slate-500">Debe ingresar exactamente 7 dígitos numéricos (0 / 7)</p>
+
+                  <!-- GUÍA VISUAL DE EJEMPLO PARA UBICAR LOS 7 DÍGITOS -->
+                  <details open class="bg-amber-50/90 border border-amber-300 rounded-xl p-3 text-xs">
+                    <summary class="font-bold text-amber-950 cursor-pointer select-none flex items-center justify-between">
+                      <span>💡 Guía: ¿Dónde ubico los 7 dígitos en mi voucher?</span>
+                      <span class="text-[10px] uppercase bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded font-extrabold">Ver ejemplo</span>
+                    </summary>
+
+                    <div class="mt-2.5 pt-2.5 border-t border-amber-200/80 space-y-2">
+                      <p class="text-[11px] text-amber-900 leading-snug">
+                        Ubique el <strong>N° de Secuencia / Operación (7 dígitos)</strong> en la cabecera o parte inferior de su comprobante del Banco de la Nación o Págalo.pe:
+                      </p>
+
+                      <!-- REPRESENTACIÓN VISUAL TIPO TICKET BANCARIO -->
+                      <div class="bg-white border border-dashed border-slate-400 rounded-lg p-3 font-mono text-[11px] text-slate-700 shadow-inner space-y-1">
+                        <div class="text-center font-bold text-slate-900 border-b border-dashed border-slate-300 pb-1">
+                          BANCO DE LA NACIÓN — RECAUDACIÓN UNPRG
+                        </div>
+                        <div class="flex justify-between">
+                          <span>TASA: 465 CONSTANCIA</span>
+                          <span>AGENCIA: 0301</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-yellow-100 border-2 border-red-500 rounded px-2 py-1 my-1">
+                          <span class="font-bold text-slate-900">N° SECUENCIA / OP.:</span>
+                          <span class="font-extrabold text-red-700 text-xs tracking-wider">0123456</span>
+                        </div>
+                        <div class="flex justify-between text-[10px] text-slate-500">
+                          <span>FECHA: 12/12/2026</span>
+                          <span>IMPORTE: S/ 15.00</span>
+                        </div>
+                      </div>
+
+                      <p class="text-[10px] text-amber-800">
+                        * Si su número empieza con ceros (ej. <strong class="font-mono">0045812</strong>), ingréselo completo con los <strong>7 dígitos</strong>.
+                      </p>
+                    </div>
+                  </details>
                 </div>
 
                 <div>
@@ -410,8 +447,11 @@
                   <label
                     for="voucherInput"
                     id="voucherDropZone"
-                    class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer bg-slate-50 hover:bg-blue-50/50 hover:border-unprg-blue transition px-4 text-center"
+                    class="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer bg-slate-50 hover:bg-blue-50/50 hover:border-unprg-blue transition px-4 text-center"
                   >
+                    <svg class="w-8 h-8 text-unprg-blue mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                    </svg>
                     <p class="text-xs font-semibold text-slate-700">Haga clic aquí para seleccionar la foto del voucher</p>
                     <p id="voucherFileName" class="text-[11px] text-unprg-blue font-semibold mt-1">Formato JPG, PNG o WEBP (Solo comprobantes bancarios)</p>
                     <input id="voucherInput" type="file" accept="image/*" class="hidden" onchange="handleVoucherUpload(event)" />
